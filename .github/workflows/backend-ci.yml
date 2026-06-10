@@ -1,0 +1,49 @@
+name: Backend CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run ci
+      - name: Start Redis and MongoDB replica set
+        working-directory: .
+        run: |
+          docker run -d --name backend-redis -p 6379:6379 redis:7-alpine
+          docker run -d --name backend-mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in {1..30}; do
+            if docker exec backend-mongo mongosh --quiet --eval 'db.adminCommand({ ping: 1 })' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec backend-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          for i in {1..30}; do
+            if docker exec backend-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary' | grep true; then
+              break
+            fi
+            sleep 2
+          done
+      - run: npm run test:integration
+        env:
+          INTEGRATION_MONGODB_URI: mongodb://127.0.0.1:27017/ecommerce_integration?replicaSet=rs0
+          INTEGRATION_REDIS_URL: redis://127.0.0.1:6379/15

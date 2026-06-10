@@ -1,0 +1,102 @@
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/dist-ssr/
+**/build/
+**/out/
+**/.output/
+**/.vercel/
+**/.netlify/
+
+# Test and coverage output
+**/coverage/
+**/.nyc_output/
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/__screenshots__/
+
+# Tool caches
+**/.cache/
+**/.parcel-cache/
+**/.turbo/
+**/.vite/
+**/.vitest/
+**/.eslintcache
+**/*.tsbuildinfo
+
+# Environment files and local overrides
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/*.local
+
+# Logs and runtime files
+**/logs/
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+**/lerna-debug.log*
+**/*.pid
+**/*.pid.lock
+**/*.seed
+
+# Local databases and generated uploads
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/uploads/
+**/tmp/
+**/temp/
+
+# Expo and React Native local output
+**/.expo/
+**/.expo-shared/
+**/web-build/
+**/expo-env.d.ts
+**/.metro-health-check*
+mobile/android/
+mobile/ios/
+**/.kotlin/
+**/*.jks
+**/*.keystore
+**/*.p8
+**/*.p12
+**/*.pem
+**/*.key
+**/*.mobileprovision
+**/*.orig.*
+
+# IDE and editor settings
+**/.idea/
+**/.vscode/*
+!**/.vscode/extensions.json
+!**/.vscode/settings.json
+**/*.suo
+**/*.ntvs*
+**/*.njsproj
+**/*.sln
+**/*.sw?
+**/*~
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
+
+# Temporary archives and backup files
+**/*.bak
+**/*.tmp
+**/*.zip
+**/*.tar.gz
+**/*.tgz
+
+# Local agent/browser verification artifacts
+**/.playwright-mcp/
+**/phase*-mobile.png
+**/phase*-dashboard.png
