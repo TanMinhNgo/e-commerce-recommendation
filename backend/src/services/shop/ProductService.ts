@@ -17,6 +17,10 @@ interface ProductListQuery {
   sort?: "newest" | "price_asc" | "price_desc" | "popular";
 }
 
+interface StaffProductListQuery extends ProductListQuery {
+  status?: "all" | "active" | "inactive";
+}
+
 export class ProductService {
   public constructor(
     private readonly productModel = Product,
@@ -78,6 +82,39 @@ export class ProductService {
 
     return {
       items: pageItems.map((item) => this.withPricing(item)),
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  /** Returns the complete staff catalog, including inactive products. */
+  public async listForStaff(query: StaffProductListQuery) {
+    const filter: QueryFilter<unknown> = {
+      ...(query.status === "active"
+        ? { isActive: true }
+        : query.status === "inactive"
+          ? { isActive: false }
+          : {}),
+      ...(query.search ? { $text: { $search: query.search } } : {}),
+      ...(query.category ? { categories: query.category } : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.productModel
+        .find(filter)
+        .populate("categories", "name slug")
+        .sort({ updatedAt: -1 })
+        .skip((query.page - 1) * query.limit)
+        .limit(query.limit)
+        .lean()
+        .exec(),
+      this.productModel.countDocuments(filter).exec(),
+    ]);
+    return {
+      items: items.map((item) => this.withPricing(item)),
       meta: {
         page: query.page,
         limit: query.limit,

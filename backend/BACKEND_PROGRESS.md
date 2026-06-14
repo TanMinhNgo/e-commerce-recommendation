@@ -1,6 +1,6 @@
 # Backend Progress
 
-Last updated: 2026-06-10
+Last updated: 2026-06-15
 
 ## Current Status
 
@@ -25,7 +25,7 @@ Socket.IO Redis adapter, request correlation IDs, Prometheus metrics, and
 OpenAPI validation in backend CI.
 
 Latest verification: TypeScript typecheck passed, production build passed, and
-69 automated tests passed. The OpenAPI 3.1 document also passed parser
+77 automated tests passed. The OpenAPI 3.1 document also passed parser
 validation.
 
 ## Production Blockers
@@ -75,6 +75,11 @@ validation.
 - [x] Resend order and shipping emails.
 - [x] Signed server-issued guest session identifiers across REST and Socket.IO.
 - [x] Atomic guest-cart merge.
+- [x] Authenticated address-book, preferences, and wishlist CRUD.
+- [x] Staff catalog listing including inactive products.
+- [x] Active shipper directory search for assignment.
+- [x] Category update/delete and voucher management endpoints.
+- [x] Admin user and general order search/filter pagination.
 
 ### Recommendations
 

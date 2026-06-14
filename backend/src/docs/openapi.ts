@@ -270,6 +270,45 @@ export const openApiDocument = {
           },
         },
       },
+      AccountAddressInput: {
+        type: "object",
+        required: [
+          "label",
+          "fullName",
+          "line1",
+          "city",
+          "state",
+          "postalCode",
+          "country",
+        ],
+        properties: {
+          label: { type: "string", maxLength: 60 },
+          fullName: { type: "string", maxLength: 120 },
+          line1: { type: "string", maxLength: 200 },
+          line2: { type: "string", maxLength: 200 },
+          city: { type: "string", maxLength: 100 },
+          state: { type: "string", maxLength: 100 },
+          postalCode: { type: "string", maxLength: 20 },
+          country: { type: "string", minLength: 2, maxLength: 2 },
+          isDefault: { type: "boolean", default: false },
+        },
+      },
+      AccountPreferencesInput: {
+        type: "object",
+        required: ["categories", "tags"],
+        properties: {
+          categories: {
+            type: "array",
+            maxItems: 10,
+            items: { type: "string", pattern: "^[a-fA-F0-9]{24}$" },
+          },
+          tags: {
+            type: "array",
+            maxItems: 30,
+            items: { type: "string", maxLength: 50 },
+          },
+        },
+      },
       Review: {
         type: "object",
         properties: {
@@ -426,6 +465,17 @@ export const openApiDocument = {
       },
     },
     "/api/v1/products/{productId}/reviews/me": {
+      get: {
+        tags: ["Reviews"],
+        summary: "Get the authenticated user's product review",
+        security: [{ ClerkBearer: [] }],
+        parameters: [
+          { in: "path", name: "productId", required: true, schema: { type: "string" } },
+        ],
+        responses: {
+          "200": { description: "Review or null when the user has not reviewed the product" },
+        },
+      },
       patch: {
         tags: ["Reviews"],
         summary: "Update the authenticated user's product review",
@@ -725,6 +775,22 @@ export const openApiDocument = {
       },
     },
     "/api/v1/shop-staff/products": {
+      get: {
+        tags: ["Shop Staff"],
+        summary: "List staff catalog including inactive products",
+        security: [{ ClerkBearer: [] }],
+        parameters: [
+          { in: "query", name: "page", schema: { type: "integer", minimum: 1 } },
+          { in: "query", name: "limit", schema: { type: "integer", minimum: 1, maximum: 100 } },
+          { in: "query", name: "search", schema: { type: "string" } },
+          {
+            in: "query",
+            name: "status",
+            schema: { type: "string", enum: ["all", "active", "inactive"] },
+          },
+        ],
+        responses: { "200": { description: "Paginated staff catalog" } },
+      },
       post: {
         tags: ["Shop Staff"],
         summary: "Create product",
@@ -811,6 +877,25 @@ export const openApiDocument = {
         responses: { "201": { description: "Category created" } },
       },
     },
+    "/api/v1/shop-staff/categories/{id}": {
+      patch: {
+        tags: ["Shop Staff"],
+        summary: "Update a category",
+        security: [{ ClerkBearer: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Category updated" } },
+      },
+      delete: {
+        tags: ["Shop Staff"],
+        summary: "Delete an unused category",
+        security: [{ ClerkBearer: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Category deleted" },
+          "409": { description: "Category is still in use" },
+        },
+      },
+    },
     "/api/v1/shop-staff/coupons": {
       post: {
         tags: ["Shop Staff"],
@@ -820,6 +905,12 @@ export const openApiDocument = {
       },
     },
     "/api/v1/shop-staff/vouchers": {
+      get: {
+        tags: ["Shop Staff"],
+        summary: "List all managed vouchers",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Paginated vouchers" } },
+      },
       post: {
         tags: ["Shop Staff"],
         summary: "Create a scoped voucher",
@@ -834,6 +925,30 @@ export const openApiDocument = {
           "201": { description: "Voucher created" },
           "409": { description: "Voucher code already exists" },
         },
+      },
+    },
+    "/api/v1/shop-staff/vouchers/{id}": {
+      patch: {
+        tags: ["Shop Staff"],
+        summary: "Update a managed voucher",
+        security: [{ ClerkBearer: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Voucher updated" } },
+      },
+      delete: {
+        tags: ["Shop Staff"],
+        summary: "Deactivate a managed voucher",
+        security: [{ ClerkBearer: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Voucher deactivated" } },
+      },
+    },
+    "/api/v1/shop-staff/shippers": {
+      get: {
+        tags: ["Shop Staff"],
+        summary: "Search active synchronized shippers",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Paginated shipper directory" } },
       },
     },
     "/api/v1/admin/orders/payment-review": {
@@ -945,6 +1060,22 @@ export const openApiDocument = {
         responses: { "200": { description: "Role updated" } },
       },
     },
+    "/api/v1/admin/users": {
+      get: {
+        tags: ["Admin"],
+        summary: "Search and paginate synchronized users",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Paginated users" } },
+      },
+    },
+    "/api/v1/admin/orders": {
+      get: {
+        tags: ["Admin"],
+        summary: "Search and filter all orders",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Paginated orders" } },
+      },
+    },
     "/api/v1/admin/orders/refund-requests": {
       get: {
         tags: ["Admin"],
@@ -994,6 +1125,107 @@ export const openApiDocument = {
           "200": { description: "Authenticated user" },
           "401": { description: "Authentication required" },
         },
+      },
+    },
+    "/api/v1/account/addresses": {
+      get: {
+        tags: ["System"],
+        summary: "List the authenticated user's saved addresses",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Saved addresses" } },
+      },
+      post: {
+        tags: ["System"],
+        summary: "Create a saved address",
+        security: [{ ClerkBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/AccountAddressInput" },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Address created" },
+          "409": { description: "Address limit reached" },
+        },
+      },
+    },
+    "/api/v1/account/addresses/{addressId}": {
+      patch: {
+        tags: ["System"],
+        summary: "Update an owned saved address",
+        security: [{ ClerkBearer: [] }],
+        parameters: [
+          { in: "path", name: "addressId", required: true, schema: { type: "string" } },
+        ],
+        responses: { "200": { description: "Address updated" } },
+      },
+      delete: {
+        tags: ["System"],
+        summary: "Delete an owned saved address",
+        security: [{ ClerkBearer: [] }],
+        parameters: [
+          { in: "path", name: "addressId", required: true, schema: { type: "string" } },
+        ],
+        responses: { "200": { description: "Address deleted" } },
+      },
+    },
+    "/api/v1/account/preferences": {
+      patch: {
+        tags: ["System"],
+        summary: "Update category and tag preferences",
+        security: [{ ClerkBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/AccountPreferencesInput" },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Preferences updated" },
+          "400": { description: "A category does not exist" },
+        },
+      },
+    },
+    "/api/v1/account/wishlist": {
+      get: {
+        tags: ["System"],
+        summary: "List active products saved by the authenticated user",
+        security: [{ ClerkBearer: [] }],
+        responses: { "200": { description: "Saved products" } },
+      },
+      post: {
+        tags: ["System"],
+        summary: "Save an active product",
+        security: [{ ClerkBearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["productId"],
+                properties: { productId: { type: "string" } },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Product saved" } },
+      },
+    },
+    "/api/v1/account/wishlist/{productId}": {
+      delete: {
+        tags: ["System"],
+        summary: "Remove a product from the authenticated user's wishlist",
+        security: [{ ClerkBearer: [] }],
+        parameters: [
+          { in: "path", name: "productId", required: true, schema: { type: "string" } },
+        ],
+        responses: { "200": { description: "Product removed" } },
       },
     },
     "/api/v1/auth/guest-session": {

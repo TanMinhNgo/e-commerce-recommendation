@@ -8,7 +8,10 @@ import {
   reviewInputSchema,
   reviewUpdateSchema,
 } from "../../types/schemas.js";
-import { getAuthenticatedUserId } from "../../utils/requestIdentity.js";
+import {
+  getAuthenticatedUserId,
+  getOptionalAuthenticatedUserId,
+} from "../../utils/requestIdentity.js";
 import { sendSuccess } from "../../utils/response.js";
 
 export class ReviewController {
@@ -20,7 +23,11 @@ export class ReviewController {
   public readonly list: RequestHandler = async (request, response) => {
     const productId = objectIdSchema.parse(request.params.productId);
     const query = paginationSchema.parse(request.query);
-    const result = await this.reviewService.list(productId, query);
+    const result = await this.reviewService.list(
+      productId,
+      query,
+      getOptionalAuthenticatedUserId(request),
+    );
     sendSuccess(response, result.items, result.meta);
   };
 
@@ -33,6 +40,15 @@ export class ReviewController {
       input,
     );
     sendSuccess(response, review, null, 201);
+  };
+
+  public readonly getMine: RequestHandler = async (request, response) => {
+    const productId = objectIdSchema.parse(request.params.productId);
+    const review = await this.reviewService.getMine(
+      productId,
+      getAuthenticatedUserId(request),
+    );
+    sendSuccess(response, review);
   };
 
   public readonly updateMine: RequestHandler = async (request, response) => {

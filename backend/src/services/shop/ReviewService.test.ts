@@ -8,6 +8,62 @@ const productId = "507f1f77bcf86cd799439011";
 const userId = "user_123";
 
 describe("ReviewService", () => {
+  it("marks only the requester's review as owned without exposing user ids", async () => {
+    const exec = vi.fn().mockResolvedValue([
+      { _id: "review-1", userId, rating: 5 },
+      { _id: "review-2", userId: "user_other", rating: 3 },
+    ]);
+    const chain = {
+      select: vi.fn(),
+      sort: vi.fn(),
+      skip: vi.fn(),
+      limit: vi.fn(),
+      lean: vi.fn(),
+      exec,
+    };
+    chain.select.mockReturnValue(chain);
+    chain.sort.mockReturnValue(chain);
+    chain.skip.mockReturnValue(chain);
+    chain.limit.mockReturnValue(chain);
+    chain.lean.mockReturnValue(chain);
+    const countExec = vi.fn().mockResolvedValue(2);
+    const reviewModel = {
+      find: vi.fn().mockReturnValue(chain),
+      countDocuments: vi.fn().mockReturnValue({ exec: countExec }),
+    } as unknown as typeof Review;
+    const productModel = {
+      exists: vi.fn().mockResolvedValue({ _id: productId }),
+    } as unknown as typeof Product;
+    const service = new ReviewService(reviewModel, productModel, Order);
+
+    const result = await service.list(productId, { page: 1, limit: 6 }, userId);
+
+    expect(chain.select).toHaveBeenCalledWith("+userId");
+    expect(result.items).toEqual([
+      { _id: "review-1", rating: 5, isMine: true },
+      { _id: "review-2", rating: 3, isMine: false },
+    ]);
+  });
+
+  it("returns the authenticated user's review as owned", async () => {
+    const exec = vi.fn().mockResolvedValue({ _id: "review-1", rating: 4 });
+    const chain = { lean: vi.fn(), exec };
+    chain.lean.mockReturnValue(chain);
+    const findOne = vi.fn().mockReturnValue(chain);
+    const reviewModel = { findOne } as unknown as typeof Review;
+    const productModel = {
+      exists: vi.fn().mockResolvedValue({ _id: productId }),
+    } as unknown as typeof Product;
+    const service = new ReviewService(reviewModel, productModel, Order);
+
+    await expect(service.getMine(productId, userId)).resolves.toEqual({
+      _id: "review-1",
+      rating: 4,
+      isMine: true,
+    });
+    expect(findOne).toHaveBeenCalledWith({ productId, userId });
+  });
+
   it("marks a review verified when the user purchased the product", async () => {
     const create = vi.fn().mockResolvedValue({ id: "review-1" });
     const reviewModel = {

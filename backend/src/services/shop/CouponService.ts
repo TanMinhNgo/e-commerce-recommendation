@@ -1,6 +1,10 @@
 import { Coupon } from "../../models/shop/Coupon.js";
 import type { ClientSession } from "mongoose";
-import type { CouponInput } from "../../types/schemas.js";
+import {
+  couponInputSchema,
+  type CouponInput,
+  type CouponUpdate,
+} from "../../types/schemas.js";
 import { AppError } from "../../utils/AppError.js";
 import type { HydratedCartItem } from "./CartService.js";
 
@@ -87,6 +91,81 @@ export class CouponService {
       throw new AppError(409, "COUPON_CODE_EXISTS", "Coupon code already exists");
     }
     return this.couponModel.create(input);
+  }
+
+  /** Lists all vouchers for staff management. */
+  public async listManaged(query: {
+    page: number;
+    limit: number;
+    search?: string | undefined;
+    status?: "all" | "active" | "inactive";
+  }) {
+    const filter = {
+      ...(query.status === "active"
+        ? { isActive: true }
+        : query.status === "inactive"
+          ? { isActive: false }
+          : {}),
+      ...(query.search
+        ? {
+            $or: [
+              { code: { $regex: query.search, $options: "i" } },
+              { name: { $regex: query.search, $options: "i" } },
+            ],
+          }
+        : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.couponModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((query.page - 1) * query.limit)
+        .limit(query.limit)
+        .lean()
+        .exec(),
+      this.couponModel.countDocuments(filter).exec(),
+    ]);
+    return {
+      items,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  /** Updates a managed voucher without allowing its stable code to change. */
+  public async update(id: string, input: CouponUpdate) {
+    const current = await this.couponModel.findById(id).lean().exec();
+    if (!current) {
+      throw new AppError(404, "VOUCHER_NOT_FOUND", "Voucher not found");
+    }
+    const validated = couponInputSchema.parse({
+      ...current,
+      ...input,
+      code: current.code,
+    });
+    const { code: _code, ...update } = validated;
+    const voucher = await this.couponModel
+      .findByIdAndUpdate(id, update, { new: true, runValidators: true })
+      .exec();
+    if (!voucher) {
+      throw new AppError(404, "VOUCHER_NOT_FOUND", "Voucher not found");
+    }
+    return voucher;
+  }
+
+  /** Deactivates a voucher while preserving redemption history. */
+  public async deactivate(id: string) {
+    const voucher = await this.couponModel
+      .findByIdAndUpdate(id, { $set: { isActive: false } }, { new: true })
+      .exec();
+    if (!voucher) {
+      throw new AppError(404, "VOUCHER_NOT_FOUND", "Voucher not found");
+    }
+    return voucher;
   }
 
   /** Atomically records one successful coupon redemption. */

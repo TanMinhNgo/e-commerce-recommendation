@@ -35,7 +35,10 @@ const envSchema = z.object({
     .string()
     .url()
     .default("http://localhost:5173/checkout/success?session_id={CHECKOUT_SESSION_ID}"),
-  STRIPE_CANCEL_URL: z.string().url().default("http://localhost:5173/cart"),
+  STRIPE_CANCEL_URL: z
+    .string()
+    .url()
+    .default("http://localhost:5173/checkout/cancel"),
   CLERK_PUBLISHABLE_KEY: optionalString(z.string().startsWith("pk_")),
   CLERK_SECRET_KEY: optionalString(z.string().startsWith("sk_")),
   CLERK_WEBHOOK_SIGNING_SECRET: optionalString(z.string().startsWith("whsec_")),

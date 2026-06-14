@@ -16,11 +16,13 @@ export const createAdminCatalogRouter = (
 ): Router => {
   const router = Router();
   router.use(requireClerkAuth, requireRoles("admin"));
+  router.get("/users", userController.list);
   router.patch(
     "/users/:clerkId/role",
     validateBody(userRoleUpdateSchema),
     userController.updateRole,
   );
+  router.get("/orders", orderController.list);
   router.get("/orders/payment-review", orderController.listPaymentReviews);
   router.post(
     "/orders/:id/payment-review/resolve",

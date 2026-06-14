@@ -13,6 +13,7 @@ import type {
 } from "../types/realtime.js";
 import type { OrderStatusPublisher } from "../services/realtime/OrderStatusPublisher.js";
 import { guestSessionService } from "../services/auth/GuestSessionService.js";
+import { User } from "../models/user/User.js";
 
 const socketAuthSchema = z.object({
   token: z.string().trim().min(1).optional(),
@@ -88,10 +89,17 @@ export const createSocketServer = async (
           return;
         }
         socket.data.recipient = { userId: subject };
+        const user = await User.findOne({ clerkId: subject, deletedAt: null })
+          .select("role")
+          .lean()
+          .exec();
+        socket.data.shopWorkspace =
+          user?.role === "shop_staff" || user?.role === "admin";
       } else {
         socket.data.recipient = {
           sessionId: guestSessionService.verify(auth.guestSessionToken as string),
         };
+        socket.data.shopWorkspace = false;
       }
       next();
     } catch {
@@ -106,6 +114,9 @@ export const createSocketServer = async (
     }
     if (recipient.sessionId) {
       void socket.join(publisher.sessionRoom(recipient.sessionId));
+    }
+    if (socket.data.shopWorkspace) {
+      void socket.join(publisher.shopWorkspaceRoom());
     }
 
     socket.emit("orders:connected", { connectedAt: new Date().toISOString() });

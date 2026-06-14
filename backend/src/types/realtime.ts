@@ -56,4 +56,5 @@ export type ClientToServerEvents = Record<string, never>;
 
 export interface SocketData {
   recipient: OrderStatusRecipient;
+  shopWorkspace: boolean;
 }

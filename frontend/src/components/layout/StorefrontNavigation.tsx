@@ -1,4 +1,5 @@
-import { MenuIcon, ShoppingBagIcon } from "lucide-react";
+import { useAuth, UserButton } from "@clerk/react";
+import { LogInIcon, MenuIcon, ShoppingBagIcon, UserPlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -31,6 +32,7 @@ export function StorefrontNavigation({
   theme = "dark",
 }: StorefrontNavigationProps) {
   const { t } = useTranslation();
+  const { isLoaded, isSignedIn } = useAuth();
   const location = useLocation();
   const itemCount = useGuestCartStore((state) => state.optimisticItemCount);
   const mobileNavigationOpen = useUIStore(
@@ -39,6 +41,7 @@ export function StorefrontNavigation({
   const setMobileNavigationOpen = useUIStore(
     (state) => state.setMobileNavigationOpen,
   );
+  const setCartDrawerOpen = useUIStore((state) => state.setCartDrawerOpen);
   const dark = theme === "dark";
 
   return (
@@ -80,13 +83,14 @@ export function StorefrontNavigation({
           ))}
         </div>
         <div className="hidden items-center gap-3 md:flex">
-          <Link
+          <button
             aria-label={t("navigation.cartItemCount", { count: itemCount })}
             className={cn(
               "relative grid size-11 place-items-center rounded-full border",
               dark ? "border-white/40" : "border-black/30",
             )}
-            to="/cart"
+            onClick={() => setCartDrawerOpen(true)}
+            type="button"
           >
             <ShoppingBagIcon aria-hidden="true" className="size-4" />
             {itemCount > 0 ? (
@@ -94,8 +98,43 @@ export function StorefrontNavigation({
                 {itemCount}
               </span>
             ) : null}
-          </Link>
+          </button>
           <LanguageSwitch theme={theme} />
+          {isLoaded && !isSignedIn ? (
+            <>
+            <Button
+              asChild
+              className={cn(dark && "border-white/40 text-white hover:bg-white/10")}
+              variant="outline"
+            >
+              <Link to="/sign-in">Đăng nhập</Link>
+            </Button>
+            <Button asChild className={cn(dark && "bg-white text-black hover:bg-zinc-200")}>
+              <Link to="/sign-up">Đăng ký</Link>
+            </Button>
+            </>
+          ) : null}
+          {isLoaded && isSignedIn ? (
+            <>
+            <Button
+              asChild
+              className={cn(dark && "border-white/40 text-white hover:bg-white/10")}
+              variant="outline"
+            >
+              <Link to="/account">Tài khoản</Link>
+            </Button>
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "size-11",
+                  userButtonTrigger: "focus:shadow-none",
+                },
+              }}
+              userProfileMode="navigation"
+              userProfileUrl="/account"
+            />
+            </>
+          ) : null}
         </div>
         <SheetTrigger asChild>
           <Button
@@ -155,6 +194,42 @@ export function StorefrontNavigation({
                 </Link>
               );
             })}
+            {isLoaded && !isSignedIn ? (
+              <>
+              <Link
+                className="mt-4 flex min-h-12 items-center gap-3 rounded-md border border-white/20 px-4 text-base text-white"
+                onClick={() => setMobileNavigationOpen(false)}
+                to="/sign-in"
+              >
+                <LogInIcon className="size-4" />
+                Đăng nhập
+              </Link>
+              <Link
+                className="mt-2 flex min-h-12 items-center gap-3 rounded-md bg-white px-4 text-base text-black"
+                onClick={() => setMobileNavigationOpen(false)}
+                to="/sign-up"
+              >
+                <UserPlusIcon className="size-4" />
+                Đăng ký
+              </Link>
+              </>
+            ) : null}
+            {isLoaded && isSignedIn ? (
+              <div className="mt-4 flex min-h-14 items-center gap-3 border-t border-white/10 px-4 pt-4">
+                <UserButton
+                  appearance={{ elements: { avatarBox: "size-11" } }}
+                  userProfileMode="navigation"
+                  userProfileUrl="/account"
+                />
+                <Link
+                  className="font-medium"
+                  onClick={() => setMobileNavigationOpen(false)}
+                  to="/account"
+                >
+                  Quản lý tài khoản
+                </Link>
+              </div>
+            ) : null}
           </nav>
           <div className="mt-auto border-t p-5">
             <LanguageSwitch theme={theme} />

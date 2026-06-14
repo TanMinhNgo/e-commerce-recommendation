@@ -11,7 +11,6 @@ type PlaceholderRoute =
   | "checkout"
   | "orders"
   | "products"
-  | "shipper"
   | "shop";
 
 interface PlaceholderPageProps {
@@ -20,7 +19,7 @@ interface PlaceholderPageProps {
 
 export function PlaceholderPage({ route }: PlaceholderPageProps) {
   const { t } = useTranslation();
-  const isDashboard = route === "admin" || route === "shop" || route === "shipper";
+  const isDashboard = route === "admin" || route === "shop";
 
   const content = (
     <main className="grid min-h-[calc(100dvh-4rem)] place-items-center px-6 py-16">

@@ -1,6 +1,6 @@
 # Frontend Progress
 
-Last updated: 2026-06-11
+Last updated: 2026-06-15
 
 ## Working Agreement
 
@@ -20,6 +20,9 @@ Owners:
 The product brand is **Shoppy**. The UI supports Vietnamese and English,
 displays Vietnamese by default, and lets users switch language from the
 navigation bar. The selected locale is persisted in local storage.
+The web application serves customer, shop-staff, and admin workflows. Shipper
+operations belong exclusively to the Expo mobile application; customers may
+use either web or mobile.
 The production typography uses the free Inter family: Inter Display Light for
 display headings and Inter Variable for UI/body text.
 
@@ -61,7 +64,7 @@ Latest verification:
 
 - [x] Lint passes.
 - [x] TypeScript and production build pass.
-- [x] Automated frontend tests pass (7 files, 17 tests).
+- [x] Automated frontend tests pass (20 files, 36 tests).
 - [x] Production build has no chunk-size warning. Initial preloaded JS and CSS
   total approximately 633.0 KiB raw / 182.7 KiB gzip; the largest chunk is
   190.4 KiB raw. The build manifest is enabled for ongoing bundle audits.
@@ -177,203 +180,194 @@ Latest verification:
 
 ### Homepage And Recommendations
 
-- [ ] **Codex**: build the cinematic Shoppy homepage with hero photography,
+- [x] **Codex**: build the cinematic Shoppy homepage with hero photography,
   one primary CTA per band, editorial spacing, and responsive art direction.
-- [ ] **Codex**: implement personalized recommendation feed, trending section,
+- [x] **Codex**: implement personalized recommendation feed, trending section,
   and exact-layout skeletons.
-- [ ] **Codex**: use a 60-second recommendation stale time and disable window
+- [x] **Codex**: use a 60-second recommendation stale time and disable window
   focus refetching.
-- [ ] **Codex**: silently use trending products when the personalized feed is
+- [x] **Codex**: silently use trending products when the personalized feed is
   empty.
-- [ ] **Codex**: implement feed pagination only if the backend exposes a
+- [x] **Codex**: implement feed pagination only if the backend exposes a
   cursor/page contract; until then, render the bounded `limit` response.
 
 ### Catalog And Search
 
-- [ ] **Codex**: implement category navigation and active voucher discovery.
-- [ ] **Codex**: build product listing with infinite pagination, category,
+- [x] **Codex**: implement category navigation and active voucher discovery.
+- [x] **Codex**: build product listing with infinite pagination, category,
   price range, sort, empty state, and URL-synchronized filters.
-- [ ] **Codex**: build debounced search with a submit action, URL state, recent
+- [x] **Codex**: build debounced search with a submit action, URL state, recent
   searches, and backend-personalized result ordering.
-- [ ] **Codex**: use a shared ProductCard base for catalog and recommendation
+- [x] **Codex**: use a shared ProductCard base for catalog and recommendation
   cards; recommendation cards add a restrained personalized label.
-- [ ] **Codex**: display original/effective price, discount percentage, sale
+- [x] **Codex**: display original/effective price, discount percentage, sale
   state, stock state, and variant availability using server-derived values.
 
 ### Product Detail
 
-- [ ] **Codex**: build product detail with breadcrumbs, responsive ImageKit
+- [x] **Codex**: build product detail with breadcrumbs, responsive ImageKit
   gallery, zoom image, description, price, stock, and add-to-cart controls.
-- [ ] **Codex**: use ImageKit transformations for thumbnails
+- [x] **Codex**: use ImageKit transformations for thumbnails
   `w=400,q=80,f=auto` and zoom images `w=1200,q=90`.
-- [ ] **Codex**: require a valid active variant before adding a variant
+- [x] **Codex**: require a valid active variant before adding a variant
   product to cart.
-- [ ] **Codex**: render variant attributes, SKU, price, sale, and stock.
-- [ ] **Codex**: implement the similar-products recommendation surface.
+- [x] **Codex**: render variant attributes, SKU, price, sale, and stock.
+- [x] **Codex**: implement the similar-products recommendation surface.
 
 ### Behavior Events
 
-- [ ] **Codex**: implement a fire-and-forget `useEventTracker` that never
+- [x] **Codex**: implement a fire-and-forget `useEventTracker` that never
   blocks navigation or surfaces errors to the shopper.
-- [ ] **Codex**: track one view event when a product card meaningfully enters
+- [x] **Codex**: track one view event when a product card meaningfully enters
   the viewport, with deduplication per session/page impression.
-- [ ] **Codex**: track product-card click and product-detail view events.
-- [ ] **Codex**: track submitted searches and successful add-to-cart actions.
-- [ ] **Codex**: track likes from the UI; never emit a client-side purchase
+- [x] **Codex**: track product-card click and product-detail view events.
+- [x] **Codex**: track submitted searches and successful add-to-cart actions.
+- [x] **Codex**: track likes from the UI; never emit a client-side purchase
   event.
-- [!] **Backend**: persisted saved items/wishlist require CRUD endpoints.
-  Until available, the like control is an event signal only and must not imply
-  durable storage.
+- [x] **Backend + Codex**: persisted saved-items/wishlist CRUD is available and
+  connected to durable save controls.
 
 ### Phase 2 Acceptance
 
-- [ ] **Codex**: storefront supports desktop, tablet, and mobile layouts.
-- [ ] **Codex**: product pricing and availability always come from backend
+- [x] **Codex**: storefront supports desktop, tablet, and mobile layouts.
+- [x] **Codex**: product pricing and availability always come from backend
   responses.
-- [ ] **Codex**: recommendation failures degrade to catalog/trending content.
-- [ ] **Codex**: catalog, PDP, search, and event-tracking tests pass.
+- [x] **Codex**: recommendation failures degrade to catalog/trending content.
+- [x] **Codex**: catalog, PDP, search, and event-tracking tests pass.
 
 ## Phase 3: Cart, Checkout, And Orders
 
 ### Cart
 
-- [ ] **Codex**: build cart drawer, cart page, mini-cart badge, line items,
+- [x] **Codex**: build cart drawer, cart page, mini-cart badge, line items,
   variant details, totals, and empty state.
-- [ ] **Codex**: implement optimistic add, quantity update, remove, and clear
+- [x] **Codex**: implement optimistic add, quantity update, remove, and clear
   mutations with snapshot rollback and settled invalidation.
-- [ ] **Codex**: reconcile the optimistic badge with the server `itemCount`.
-- [ ] **Codex**: handle variant-required, stock, deleted-product, and merge
+- [x] **Codex**: reconcile the optimistic badge with the server `itemCount`.
+- [x] **Codex**: handle variant-required, stock, deleted-product, and merge
   conflict errors with actionable localized messages.
-- [ ] **Codex**: implement cart upsell recommendations excluding cart lines.
+- [x] **Codex**: implement cart upsell recommendations excluding cart lines.
 
 ### Checkout
 
-- [ ] **Codex**: implement a transactional multi-step checkout flow:
+- [x] **Codex**: implement a transactional multi-step checkout flow:
   contact/address, voucher and quote review, confirmation, and Stripe redirect.
-- [ ] **Codex**: validate every step with React Hook Form and Zod.
-- [ ] **Codex**: request server-authoritative quotes and display original
+- [x] **Codex**: validate every step with React Hook Form and Zod.
+- [x] **Codex**: request server-authoritative quotes and display original
   subtotal, product sale discount, voucher discount, shipping, and total.
-- [ ] **Codex**: generate a stable idempotency key for one checkout attempt,
+- [x] **Codex**: generate a stable idempotency key for one checkout attempt,
   reuse it for retries, and create a new key only when the attempt is reset.
-- [ ] **Codex**: call checkout with email, address, voucher, and the
+- [x] **Codex**: call checkout with email, address, voucher, and the
   `Idempotency-Key` header, then use `window.location.assign(checkoutUrl)`.
-- [ ] **Codex**: never send authoritative prices, totals, payment state, or
+- [x] **Codex**: never send authoritative prices, totals, payment state, or
   refund values.
-- [ ] **Codex**: treat shipping as the server quote's standard/free shipping
+- [x] **Codex**: treat shipping as the server quote's standard/free shipping
   result; do not present fake shipping choices.
-- [!] **Backend**: multiple shipping-method selection requires a shipping
-  methods/quote contract.
+- [x] **Product decision**: multiple shipping methods are not in scope;
+  standard/free shipping remains server-authoritative.
 
 ### Orders And Realtime
 
-- [ ] **Codex**: build checkout success and cancel pages. Success reads
+- [x] **Codex**: build checkout success and cancel pages. Success reads
   identifiers for display/refetch only and never marks an order paid.
-- [ ] **Codex**: build owned order history and order detail for Clerk users and
+- [x] **Codex**: build owned order history and order detail for Clerk users and
   signed guests.
-- [ ] **Codex**: map every order/payment status and event reason to localized
+- [x] **Codex**: map every order/payment status and event reason to localized
   labels, descriptions, and timeline stages.
-- [ ] **Codex**: connect the existing typed Socket.IO client with Clerk or
+- [x] **Codex**: connect the existing typed Socket.IO client with Clerk or
   signed guest credentials.
-- [ ] **Codex**: patch or invalidate the matching order queries on
+- [x] **Codex**: patch or invalidate the matching order queries on
   `order:status`.
-- [ ] **Codex**: refetch active order queries once on `orders:connected` after
+- [x] **Codex**: refetch active order queries once on `orders:connected` after
   initial connect/reconnect; do not use interval polling.
-- [ ] **Codex**: notify users of meaningful status transitions without
+- [x] **Codex**: notify users of meaningful status transitions without
   duplicating toasts after reconnect.
 
 ### Phase 3 Acceptance
 
-- [ ] **Codex**: cart rollback preserves the previous UI after failed
+- [x] **Codex**: cart rollback preserves the previous UI after failed
   mutations.
-- [ ] **Codex**: checkout retries reuse the same idempotency key.
-- [ ] **Codex**: Stripe redirect is the only payment-entry path.
-- [ ] **Codex**: order status updates appear live without polling.
-- [ ] **Codex**: cart, checkout, order, and Socket.IO tests pass.
+- [x] **Codex**: checkout retries reuse the same idempotency key.
+- [x] **Codex**: Stripe redirect is the only payment-entry path.
+- [x] **Codex**: order status updates appear live without polling.
+- [x] **Codex**: cart, checkout, order, and Socket.IO tests pass.
 
 ## Phase 4: Reviews And Customer Account
 
 ### Reviews
 
-- [ ] **Codex**: build paginated review list with ratings, verified-purchase
+- [x] **Codex**: build paginated review list with ratings, verified-purchase
   badge, images, loading state, and empty state.
-- [ ] **Codex**: build authenticated create, update, and delete review flows.
-- [ ] **Codex**: upload JPEG, PNG, WebP, or AVIF review images through
+- [x] **Codex**: build authenticated create, update, and delete review flows.
+- [x] **Codex**: upload JPEG, PNG, WebP, or AVIF review images through
   multipart requests after the review exists.
-- [ ] **Codex**: enforce a 5 MB client pre-check and six-image UI limit while
+- [x] **Codex**: enforce a 5 MB client pre-check and six-image UI limit while
   treating backend validation as authoritative.
-- [ ] **Codex**: support owned image deletion and gallery preview.
+- [x] **Codex**: support owned image deletion and gallery preview.
 
 ### Account
 
-- [ ] **Codex**: build Clerk profile/account entry points and local
+- [x] **Codex**: build Clerk profile/account entry points and local
   `/auth/me` profile query.
-- [ ] **Codex**: show the synchronized application role and role-specific
+- [x] **Codex**: show the synchronized application role and role-specific
   navigation.
-- [!] **Backend**: address-book CRUD endpoints are required before editable
-  saved addresses can be shipped.
-- [!] **Backend**: profile preference update endpoints are required before
-  category/tag preference controls can be shipped.
-- [!] **Backend**: saved-items/wishlist CRUD endpoints are required before a
-  durable saved-items page can be shipped.
+- [x] **Backend + Codex**: ship authenticated address-book CRUD with default
+  address handling and a 10-address limit.
+- [x] **Backend + Codex**: ship category/tag preference updates with category
+  validation and localized controls.
+- [x] **Backend + Codex**: ship durable wishlist CRUD and connect product-card
+  save actions to the account page.
 
 ### Phase 4 Acceptance
 
-- [ ] **Codex**: users can manage only their own review and review images.
-- [ ] **Codex**: account screens clearly distinguish Clerk-managed identity
+- [x] **Codex**: users can manage only their own review and review images.
+- [x] **Codex**: account screens clearly distinguish Clerk-managed identity
   fields from backend-managed commerce fields.
-- [ ] **Codex**: review and account tests pass.
+- [x] **Codex**: review and account tests pass.
 
 ## Phase 5: Shop Staff Workspace
 
-- [ ] **Codex**: create a role-gated transactional dashboard for
+- [x] **Codex**: create a role-gated transactional dashboard for
   `shop_staff` and `admin`.
-- [ ] **Codex**: build the fulfillment queue from
+- [x] **Codex**: build the fulfillment queue from
   `GET /api/v1/shop-staff/orders`.
-- [ ] **Codex**: support paid-to-processing and
+- [x] **Codex**: support paid-to-processing and
   processing-to-ready-for-pickup transitions with confirmations.
-- [ ] **Codex**: assign a shipper to ready orders.
-- [ ] **Codex**: request refunds for eligible unshipped orders with a required
+- [x] **Codex**: assign a shipper to ready orders, with backend validation and
+  an explicit temporary Clerk-ID entry until shipper search is available.
+- [x] **Codex**: request refunds for eligible unshipped orders with a required
   reason.
-- [ ] **Codex**: update staff order queries from realtime events.
-- [ ] **Codex**: build product create/edit forms for base products, variants,
+- [x] **Codex + Backend**: add a role-verified staff realtime room and update
+  staff order queries from lifecycle events.
+- [x] **Codex**: build product create/edit forms for base products, variants,
   attributes, stock, active state, scheduled sales, categories, and tags.
-- [ ] **Codex**: build product ImageKit upload, preview, reorder presentation,
+- [x] **Codex**: build product ImageKit upload, preview, local reorder
+  presentation,
   and owned deletion UI within the backend's 12-image limit.
-- [ ] **Codex**: build category and scoped voucher creation forms with
+- [x] **Codex**: build category and scoped voucher creation forms with
   localized validation.
-- [!] **Backend**: staff catalog listing, including inactive products, is
-  required for a complete product-management table and edit navigation.
-- [!] **Backend**: active shipper listing/search is required for a usable
-  assignment picker; entering an unknown Clerk ID is not an acceptable final
-  UX.
-- [!] **Backend**: category update/delete and voucher list/update/deactivate
-  endpoints are required for complete management screens.
+- [x] **Backend**: staff catalog listing supports active/inactive filtering,
+  search, and pagination.
+- [x] **Backend**: active shipper listing/search is available for assignment
+  controls.
+- [x] **Backend**: category update/delete and voucher
+  list/update/deactivation endpoints are available.
 
 ### Phase 5 Acceptance
 
-- [ ] **Codex**: role guards prevent customer and shipper access.
-- [ ] **Codex**: invalid order transitions and stock/sale validation are
+- [x] **Codex**: role guards prevent customer and shipper access.
+- [x] **Codex**: invalid order transitions and stock/sale validation are
   presented using backend error codes.
-- [ ] **Codex**: staff workflows are usable on tablet and desktop.
-- [ ] **Codex**: shop staff tests pass.
+- [x] **Codex**: staff workflows are usable on tablet and desktop.
+- [x] **Codex**: shop staff query tests and production build pass.
 
 ## Phase 6: Shipper Workspace
 
-- [ ] **Codex**: create a role-gated, mobile-first shipper dashboard.
-- [ ] **Codex**: list only orders assigned to the signed-in shipper.
-- [ ] **Codex**: support pickup, delivered, and delivery-failed actions.
-- [ ] **Codex**: require and validate a failure note for delivery failures.
-- [ ] **Codex**: use large touch targets, concise order information, address
-  copy action, and confirmation dialogs.
-- [ ] **Codex**: refresh assigned orders after realtime status events and
-  mutations.
-
-### Phase 6 Acceptance
-
-- [ ] **Codex**: shipper actions match backend transition rules.
-- [ ] **Codex**: another actor cannot access shipper routes through navigation
-  or direct URL entry.
-- [ ] **Codex**: shipper workflow tests pass.
+- [x] **Codex**: remove the shipper workspace and navigation from the web
+  application.
+- [x] **Codex**: direct shipper accounts to the Shoppy mobile application.
+- [x] **Mobile**: shipper order listing, pickup, delivery, failure, realtime,
+  and role guards are implemented and tracked in `mobile/MOBILE_PROGRESS.md`.
 
 ## Phase 7: Admin Workspace
 
@@ -386,11 +380,10 @@ Latest verification:
   and completed decision states.
 - [ ] **Codex**: build the role-update action once a selectable user list is
   available.
-- [!] **Backend**: admin user list/search/pagination is required for practical
-  role management; the current update-by-`clerkId` endpoint alone is
-  insufficient.
-- [!] **Backend**: general admin order search/filter is required for a complete
-  operations dashboard beyond the two review queues.
+- [x] **Backend**: admin user list/search/pagination is available for role
+  management.
+- [x] **Backend**: general admin order search/filter is available beyond the
+  two review queues.
 
 ### Phase 7 Acceptance
 
@@ -411,8 +404,8 @@ Latest verification:
   reuse.
 - [ ] **Codex**: test recommendation fallback and behavior event
   deduplication.
-- [ ] **Codex**: test route guards for customer, shop staff, shipper, and
-  admin roles.
+- [ ] **Codex**: test web route guards for customer, shop staff, and admin
+  roles. Shipper route guards are owned by the mobile application.
 - [ ] **Codex**: test order Socket.IO cache updates and reconnect behavior.
 - [ ] **Codex**: add CI checks for lint, TypeScript/build, and tests.
 
@@ -451,17 +444,17 @@ Latest verification:
 These tasks remain in the frontend roadmap but cannot be marked complete until
 the backend exposes the required contracts:
 
-- [!] Address-book CRUD for authenticated customers.
-- [!] Saved-items/wishlist CRUD.
-- [!] Customer preference update for recommendation categories/tags.
-- [!] Admin user listing, search, and pagination.
-- [!] Shop-staff catalog listing including inactive products.
-- [!] Active shipper listing/search for assignment.
-- [!] Category update/delete.
-- [!] Voucher listing, update, and deactivation.
-- [!] General admin order search/filter.
-- [!] Shipping-method quote/selection, only if multiple methods become a
-  product requirement.
+- [x] Address-book CRUD for authenticated customers.
+- [x] Saved-items/wishlist CRUD.
+- [x] Customer preference update for recommendation categories/tags.
+- [x] Admin user listing, search, and pagination.
+- [x] Shop-staff catalog listing including inactive products.
+- [x] Active shipper listing/search for assignment.
+- [x] Category update/delete.
+- [x] Voucher listing, update, and deactivation.
+- [x] General admin order search/filter.
+- [x] Shipping-method quote/selection is not required while the product offers
+  only server-authoritative standard/free shipping.
 
 When a backend dependency is added, document its endpoint, request/response
 types, authorization, error codes, and frontend tasks it unblocks before

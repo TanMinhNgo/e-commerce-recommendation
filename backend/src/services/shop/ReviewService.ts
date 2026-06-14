@@ -35,13 +35,18 @@ export class ReviewService {
   ) {}
 
   /** Lists reviews for an existing product using newest-first pagination. */
-  public async list(productId: string, query: ReviewListQuery) {
+  public async list(
+    productId: string,
+    query: ReviewListQuery,
+    requesterId?: string,
+  ) {
     await this.requireProduct(productId);
     const filter = { productId };
     const skip = (query.page - 1) * query.limit;
     const [items, total] = await Promise.all([
       this.reviewModel
         .find(filter)
+        .select("+userId")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(query.limit)
@@ -51,7 +56,10 @@ export class ReviewService {
     ]);
 
     return {
-      items,
+      items: items.map(({ userId, ...review }) => ({
+        ...review,
+        isMine: requesterId !== undefined && userId === requesterId,
+      })),
       meta: {
         page: query.page,
         limit: query.limit,
@@ -59,6 +67,16 @@ export class ReviewService {
         totalPages: Math.ceil(total / query.limit),
       },
     };
+  }
+
+  /** Returns the authenticated user's review for a product, if one exists. */
+  public async getMine(productId: string, userId: string) {
+    await this.requireProduct(productId);
+    const review = await this.reviewModel
+      .findOne({ productId, userId })
+      .lean()
+      .exec();
+    return review ? { ...review, isMine: true } : null;
   }
 
   /** Creates one review per authenticated user and derives purchase verification from orders. */

@@ -136,6 +136,14 @@ describe("API foundation", () => {
       document.body.paths["/api/v1/shop-staff/products/{id}/images"],
     ).toBeDefined();
     expect(document.body.paths["/api/v1/shop-staff/vouchers"]).toBeDefined();
+    expect(document.body.paths["/api/v1/shop-staff/vouchers/{id}"]).toBeDefined();
+    expect(document.body.paths["/api/v1/shop-staff/categories/{id}"]).toBeDefined();
+    expect(document.body.paths["/api/v1/shop-staff/shippers"]).toBeDefined();
+    expect(document.body.paths["/api/v1/admin/users"]).toBeDefined();
+    expect(document.body.paths["/api/v1/admin/orders"]).toBeDefined();
+    expect(document.body.paths["/api/v1/account/addresses"]).toBeDefined();
+    expect(document.body.paths["/api/v1/account/preferences"]).toBeDefined();
+    expect(document.body.paths["/api/v1/account/wishlist"]).toBeDefined();
     expect(document.body.paths["/api/v1/shipping/orders/{id}/status"]).toBeDefined();
     expect(
       document.body.paths["/api/v1/admin/orders/{id}/refund-request/resolve"],
@@ -162,6 +170,13 @@ describe("API foundation", () => {
 
   it("protects the current-user endpoint with Clerk authentication", async () => {
     const response = await request(createApp()).get("/api/v1/auth/me");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");
+  });
+
+  it("protects account management endpoints with Clerk authentication", async () => {
+    const response = await request(createApp()).get("/api/v1/account/wishlist");
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe("AUTHENTICATION_REQUIRED");

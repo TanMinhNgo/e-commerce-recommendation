@@ -18,6 +18,12 @@ const listQuerySchema = paginationSchema.extend({
   sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
 });
 
+const staffListQuerySchema = paginationSchema.extend({
+  search: z.string().trim().min(1).optional(),
+  category: objectIdSchema.optional(),
+  status: z.enum(["all", "active", "inactive"]).default("all"),
+});
+
 export class ProductController {
   public constructor(
     private readonly productService: ProductService,
@@ -64,6 +70,13 @@ export class ProductController {
       this.eventService.ingestAsync(event, () => undefined);
     }
     sendSuccess(response, product);
+  };
+
+  public readonly listForStaff: RequestHandler = async (request, response) => {
+    const result = await this.productService.listForStaff(
+      staffListQuerySchema.parse(request.query),
+    );
+    sendSuccess(response, result.items, result.meta);
   };
 
   public readonly create: RequestHandler = async (request, response) => {

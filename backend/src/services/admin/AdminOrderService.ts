@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import type { QueryFilter } from "mongoose";
 import type Stripe from "stripe";
 import { getStripe } from "../../lib/stripe.js";
 import { Order } from "../../models/shop/Order.js";
@@ -29,6 +30,14 @@ type ResolutionResult = {
   refundId?: string;
 };
 
+interface AdminOrderListQuery {
+  page: number;
+  limit: number;
+  search?: string | undefined;
+  status?: string | undefined;
+  assignedShipperId?: string | undefined;
+}
+
 export class AdminOrderService {
   public constructor(
     private readonly eventService: EventService,
@@ -40,6 +49,43 @@ export class AdminOrderService {
     private readonly orderStatusPublisher: OrderStatusPublisher = defaultOrderStatusPublisher,
     private readonly inventoryService = new InventoryService(productModel),
   ) {}
+
+  /** Lists all orders with practical admin search, status, and shipper filters. */
+  public async list(query: AdminOrderListQuery) {
+    const filter: QueryFilter<unknown> = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.assignedShipperId
+        ? { assignedShipperId: query.assignedShipperId }
+        : {}),
+      ...(query.search
+        ? {
+            $or: [
+              { orderNumber: { $regex: query.search, $options: "i" } },
+              { email: { $regex: query.search, $options: "i" } },
+            ],
+          }
+        : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.orderModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((query.page - 1) * query.limit)
+        .limit(query.limit)
+        .lean()
+        .exec(),
+      this.orderModel.countDocuments(filter).exec(),
+    ]);
+    return {
+      items,
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
 
   /** Lists orders that need a manual payment decision or refund follow-up. */
   public async listPaymentReviews() {

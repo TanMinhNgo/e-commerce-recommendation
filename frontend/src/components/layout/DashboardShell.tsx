@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/react";
-import { LayoutDashboardIcon, MenuIcon, StoreIcon, TruckIcon } from "lucide-react";
+import { LayoutDashboardIcon, MenuIcon, StoreIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router-dom";
@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/useUIStore";
 
-type Workspace = "admin" | "shipper" | "shop";
+type Workspace = "admin" | "shop";
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -25,7 +25,6 @@ interface DashboardShellProps {
 
 const workspaceItems = [
   { icon: StoreIcon, key: "navigation.shop", role: "shop_staff", to: "/shop" },
-  { icon: TruckIcon, key: "navigation.shipper", role: "shipper", to: "/shipper" },
   { icon: LayoutDashboardIcon, key: "navigation.admin", role: "admin", to: "/admin" },
 ] as const;
 

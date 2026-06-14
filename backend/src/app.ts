@@ -11,10 +11,12 @@ import { CouponController } from "./controllers/admin/CouponController.js";
 import { AdminOrderController } from "./controllers/admin/AdminOrderController.js";
 import { AdminUserController } from "./controllers/admin/AdminUserController.js";
 import { ShopStaffOrderController } from "./controllers/shopStaff/ShopStaffOrderController.js";
+import { StaffDirectoryController } from "./controllers/shopStaff/StaffDirectoryController.js";
 import { ShipperOrderController } from "./controllers/shipping/ShipperOrderController.js";
 import { StripeWebhookController } from "./controllers/webhooks/StripeWebhookController.js";
 import { ClerkWebhookController } from "./controllers/webhooks/ClerkWebhookController.js";
 import { AuthController } from "./controllers/auth/AuthController.js";
+import { AccountController } from "./controllers/account/AccountController.js";
 import { EventController } from "./controllers/recommendations/EventController.js";
 import { RecommendationController } from "./controllers/recommendations/RecommendationController.js";
 import { env, isClerkConfigured } from "./config/env.js";
@@ -37,6 +39,7 @@ import {
 } from "./middleware/rateLimiter.js";
 import { createAdminCatalogRouter } from "./routes/admin/catalog.js";
 import { createAuthRouter } from "./routes/auth/index.js";
+import { createAccountRouter } from "./routes/account/index.js";
 import { createCheckoutRouter } from "./routes/checkout/index.js";
 import { createDocsRouter } from "./routes/docs.js";
 import { createRecommendationRouter } from "./routes/recommendations/index.js";
@@ -72,6 +75,7 @@ import { ProductImageService } from "./services/shop/ProductImageService.js";
 import { ReviewService } from "./services/shop/ReviewService.js";
 import { ReviewImageService } from "./services/shop/ReviewImageService.js";
 import { UserService } from "./services/user/UserService.js";
+import { AccountService } from "./services/account/AccountService.js";
 import { InventoryReservationService } from "./services/shop/InventoryReservationService.js";
 import { AdminOrderService } from "./services/admin/AdminOrderService.js";
 import { ShopStaffOrderService } from "./services/shopStaff/ShopStaffOrderService.js";
@@ -150,6 +154,7 @@ export const createApp = ({
     orderStatusPublisher,
   );
   const userService = new UserService();
+  const accountService = new AccountService();
   const productController = new ProductController(
     productService,
     eventService,
@@ -176,6 +181,7 @@ export const createApp = ({
   const shopStaffOrderController = new ShopStaffOrderController(
     new ShopStaffOrderService(undefined, undefined, orderStatusPublisher),
   );
+  const staffDirectoryController = new StaffDirectoryController(userService);
   const shipperOrderController = new ShipperOrderController(
     new ShipperOrderService(undefined, orderStatusPublisher),
   );
@@ -186,6 +192,7 @@ export const createApp = ({
     cartService,
     guestSessionService,
   );
+  const accountController = new AccountController(accountService);
   const eventController = new EventController(eventService);
   const recommendationController = new RecommendationController(feedService);
 
@@ -224,6 +231,7 @@ export const createApp = ({
   app.use("/api/v1/checkout", rateLimiters.checkout, createCheckoutRouter(checkoutController));
   app.use("/api/v1/orders", createOrderRouter(orderController));
   app.use("/api/v1/auth", createAuthRouter(authController));
+  app.use("/api/v1/account", createAccountRouter(accountController));
   app.use(
     "/api/v1/recommendations",
     rateLimiters.recommendations,
@@ -240,6 +248,7 @@ export const createApp = ({
       categoryController,
       couponController,
       shopStaffOrderController,
+      staffDirectoryController,
     ),
   );
   app.use("/api/v1/shipping", createShippingRouter(shipperOrderController));

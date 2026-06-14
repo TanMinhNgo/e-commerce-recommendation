@@ -12,6 +12,7 @@ export const createProductRouter = (
   router.get("/", controller.list);
   router.get("/:productId/reviews", reviewController.list);
   router.post("/:productId/reviews", requireClerkAuth, reviewController.create);
+  router.get("/:productId/reviews/me", requireClerkAuth, reviewController.getMine);
   router.patch("/:productId/reviews/me", requireClerkAuth, reviewController.updateMine);
   router.post(
     "/:productId/reviews/me/images",

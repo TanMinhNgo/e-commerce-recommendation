@@ -8,7 +8,7 @@ export function RoutePendingSkeleton({
   pathname,
 }: RoutePendingSkeletonProps) {
   const { t } = useTranslation();
-  const isDashboard = ["/admin", "/shop", "/shipper"].some((route) =>
+  const isDashboard = ["/admin", "/shop"].some((route) =>
     pathname.startsWith(route),
   );
 

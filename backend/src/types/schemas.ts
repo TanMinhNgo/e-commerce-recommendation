@@ -98,6 +98,12 @@ export const categoryInputSchema = z.object({
   parentId: objectIdSchema.nullable().optional(),
 });
 
+export const categoryUpdateSchema = categoryInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one category field is required",
+  });
+
 export const behaviorEventInputSchema = z
   .object({
     userId: z.string().trim().min(1).max(128).optional(),
@@ -177,6 +183,46 @@ export const couponInputSchema = z.object({
   }
 });
 
+export const couponUpdateSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160).optional(),
+    description: z.string().trim().max(1000).optional(),
+    discountType: z.enum(["percent", "fixed"]).optional(),
+    discountValue: z.number().int().positive().optional(),
+    scope: z.enum(["order", "products", "categories"]).optional(),
+    productIds: z.array(objectIdSchema).max(100).optional(),
+    categoryIds: z.array(objectIdSchema).max(100).optional(),
+    minOrderAmount: z.number().int().nonnegative().optional(),
+    maxDiscountAmount: z.number().int().positive().nullable().optional(),
+    maxUses: z.number().int().positive().nullable().optional(),
+    startsAt: z.coerce.date().optional(),
+    expiresAt: z.coerce.date().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one voucher field is required",
+  })
+  .refine(
+    (value) =>
+      value.discountType !== "percent" ||
+      value.discountValue === undefined ||
+      value.discountValue <= 100,
+    {
+      message: "Percent discount cannot exceed 100",
+      path: ["discountValue"],
+    },
+  )
+  .refine(
+    (value) =>
+      value.startsAt === undefined ||
+      value.expiresAt === undefined ||
+      value.expiresAt > value.startsAt,
+    {
+      message: "expiresAt must be after startsAt",
+      path: ["expiresAt"],
+    },
+  );
+
 export const checkoutQuoteInputSchema = z.object({
   couponCode: z.string().trim().min(3).max(40).optional(),
   voucherCode: z.string().trim().min(3).max(40).optional(),
@@ -238,6 +284,36 @@ export const userRoleUpdateSchema = z.object({
   role: actorRoleSchema,
 });
 
+export const accountAddressInputSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  fullName: z.string().trim().min(2).max(120),
+  line1: z.string().trim().min(3).max(200),
+  line2: z.string().trim().max(200).default(""),
+  city: z.string().trim().min(2).max(100),
+  state: z.string().trim().min(2).max(100),
+  postalCode: z.string().trim().min(2).max(20),
+  country: z.string().trim().length(2).transform((value) => value.toUpperCase()),
+  isDefault: z.boolean().default(false),
+});
+
+export const accountAddressUpdateSchema = accountAddressInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one address field is required",
+  });
+
+export const accountPreferencesSchema = z.object({
+  categories: z.array(objectIdSchema).max(10),
+  tags: z
+    .array(z.string().trim().min(1).max(50))
+    .max(30)
+    .transform((tags) => [...new Set(tags.map((tag) => tag.toLowerCase()))]),
+});
+
+export const wishlistItemSchema = z.object({
+  productId: objectIdSchema,
+});
+
 export const reviewInputSchema = z.object({
   rating: z.number().int().min(1).max(5),
   body: z.string().trim().min(1).max(2000),
@@ -251,10 +327,12 @@ export const reviewUpdateSchema = reviewInputSchema.partial().refine(
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
+export type CategoryUpdate = z.infer<typeof categoryUpdateSchema>;
 export type BehaviorEventInput = z.infer<typeof behaviorEventInputSchema>;
 export type CartIdentity = z.infer<typeof cartIdentitySchema>;
 export type CartItemInput = z.infer<typeof cartItemInputSchema>;
 export type CouponInput = z.infer<typeof couponInputSchema>;
+export type CouponUpdate = z.infer<typeof couponUpdateSchema>;
 export type CheckoutInput = z.infer<typeof checkoutInputSchema>;
 export type PaymentReviewResolution = z.infer<typeof paymentReviewResolutionSchema>;
 export type ShopOrderStatusUpdate = z.infer<typeof shopOrderStatusUpdateSchema>;
@@ -263,5 +341,8 @@ export type ShipperOrderStatusUpdate = z.infer<typeof shipperOrderStatusUpdateSc
 export type RefundRequest = z.infer<typeof refundRequestSchema>;
 export type RefundDecision = z.infer<typeof refundDecisionSchema>;
 export type UserRoleUpdate = z.infer<typeof userRoleUpdateSchema>;
+export type AccountAddressInput = z.infer<typeof accountAddressInputSchema>;
+export type AccountAddressUpdate = z.infer<typeof accountAddressUpdateSchema>;
+export type AccountPreferences = z.infer<typeof accountPreferencesSchema>;
 export type ReviewInput = z.infer<typeof reviewInputSchema>;
 export type ReviewUpdate = z.infer<typeof reviewUpdateSchema>;

@@ -20,6 +20,10 @@ export const router = createBrowserRouter([
         lazy: () => import("@/routes/products/route"),
       },
       {
+        path: "products/:slug",
+        lazy: () => import("@/routes/products/detail-route"),
+      },
+      {
         path: "cart",
         lazy: () => import("@/routes/cart/route"),
       },
@@ -28,8 +32,20 @@ export const router = createBrowserRouter([
         lazy: () => import("@/routes/checkout/route"),
       },
       {
+        path: "checkout/success",
+        lazy: () => import("@/routes/checkout/success-route"),
+      },
+      {
+        path: "checkout/cancel",
+        lazy: () => import("@/routes/checkout/cancel-route"),
+      },
+      {
         path: "orders",
         lazy: () => import("@/routes/orders/route"),
+      },
+      {
+        path: "orders/:id",
+        lazy: () => import("@/routes/orders/detail-route"),
       },
       {
         path: "account",
@@ -38,10 +54,6 @@ export const router = createBrowserRouter([
       {
         path: "shop",
         lazy: () => import("@/routes/shop/route"),
-      },
-      {
-        path: "shipper",
-        lazy: () => import("@/routes/shipper/route"),
       },
       {
         path: "admin",

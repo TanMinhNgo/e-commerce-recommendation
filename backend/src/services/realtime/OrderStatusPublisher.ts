@@ -43,12 +43,14 @@ export class OrderStatusPublisher {
     if (!this.io) {
       return;
     }
+    const rooms = [this.shopWorkspaceRoom()];
     if (recipient.userId) {
-      this.io.to(this.userRoom(recipient.userId)).emit("order:status", event);
+      rooms.push(this.userRoom(recipient.userId));
     }
     if (recipient.sessionId) {
-      this.io.to(this.sessionRoom(recipient.sessionId)).emit("order:status", event);
+      rooms.push(this.sessionRoom(recipient.sessionId));
     }
+    this.io.to(rooms).emit("order:status", event);
   }
 
   public userRoom(userId: string): string {
@@ -57,6 +59,10 @@ export class OrderStatusPublisher {
 
   public sessionRoom(sessionId: string): string {
     return `orders:session:${sessionId}`;
+  }
+
+  public shopWorkspaceRoom(): string {
+    return "orders:workspace:shop";
   }
 }
 

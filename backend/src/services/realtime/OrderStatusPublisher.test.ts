@@ -18,7 +18,10 @@ describe("OrderStatusPublisher", () => {
 
     publisher.publish({ userId: "user_123" }, event);
 
-    expect(to).toHaveBeenCalledWith("orders:user:user_123");
+    expect(to).toHaveBeenCalledWith([
+      "orders:workspace:shop",
+      "orders:user:user_123",
+    ]);
     expect(emit).toHaveBeenCalledWith("order:status", event);
   });
 
@@ -40,7 +43,10 @@ describe("OrderStatusPublisher", () => {
       },
     );
 
-    expect(to).toHaveBeenNthCalledWith(1, "orders:user:user_123");
-    expect(to).toHaveBeenNthCalledWith(2, "orders:session:guest-session-1234");
+    expect(to).toHaveBeenCalledWith([
+      "orders:workspace:shop",
+      "orders:user:user_123",
+      "orders:session:guest-session-1234",
+    ]);
   });
 });
