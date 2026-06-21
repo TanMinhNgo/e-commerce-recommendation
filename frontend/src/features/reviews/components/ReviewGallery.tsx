@@ -26,12 +26,16 @@ export const ReviewGallery = ({ images }: { images: ProductImage[] }) => {
             <img
               alt={image.name}
               className="size-full object-cover"
+              decoding="async"
+              height={80}
               loading="lazy"
+              sizes="80px"
               src={buildIKUrl(image.thumbnailUrl ?? image.url, {
                 width: 400,
                 quality: 80,
                 format: "auto",
               })}
+              width={80}
             />
           </button>
         ))}
@@ -46,7 +50,10 @@ export const ReviewGallery = ({ images }: { images: ProductImage[] }) => {
             <img
               alt={selected.name}
               className="max-h-[80dvh] w-full rounded-lg object-contain"
+              decoding="async"
+              height={1200}
               src={buildIKUrl(selected.url, { width: 1200, quality: 90 })}
+              width={1200}
             />
           ) : null}
         </DialogContent>

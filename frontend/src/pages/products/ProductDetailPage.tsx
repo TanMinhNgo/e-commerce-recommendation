@@ -106,7 +106,10 @@ export function ProductDetailPage() {
                     <img
                       alt={product.images[selectedImage]?.name || product.name}
                       className="size-full object-cover"
+                      decoding="async"
+                      fetchPriority="high"
                       height={1200}
+                      sizes="(min-width: 1024px) 58vw, 100vw"
                       src={zoomImage}
                       width={1200}
                     />
@@ -132,11 +135,16 @@ export function ProductDetailPage() {
                         <img
                           alt=""
                           className="size-full object-cover"
+                          decoding="async"
+                          height={400}
+                          loading="lazy"
+                          sizes="(min-width: 640px) 96px, 25vw"
                           src={buildIKUrl(image.thumbnailUrl ?? image.url, {
                             width: 400,
                             quality: 80,
                             format: "auto",
                           })}
+                          width={400}
                         />
                       </button>
                     ))}

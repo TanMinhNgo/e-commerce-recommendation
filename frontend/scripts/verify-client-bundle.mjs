@@ -6,9 +6,17 @@ const distDirectory = fileURLToPath(new URL("../dist/", import.meta.url));
 const blockedPatterns = [
   ["Stripe secret key", /\bsk_(?:live|test)_[A-Za-z0-9]+/],
   ["Stripe webhook secret", /\bwhsec_[A-Za-z0-9]+/],
+  ["Clerk secret key", /\bsk_(?:live|test)_[A-Za-z0-9]{20,}/],
+  ["ImageKit private key", /\bprivate_[A-Za-z0-9=_-]{16,}/],
+  ["Resend API key", /\bre_[A-Za-z0-9_-]{20,}/],
+  ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
+  ["AWS secret access key literal", /\baws_secret_access_key\b/i],
   ["MongoDB connection string", /mongodb(?:\+srv)?:\/\//i],
   ["Redis connection string", /rediss?:\/\//i],
-  ["private environment identifier", /\b(?:CLERK_SECRET_KEY|IMAGEKIT_PRIVATE_KEY|RESEND_API_KEY|AWS_SECRET_ACCESS_KEY|GUEST_SESSION_SECRET)\b/],
+  [
+    "private environment identifier",
+    /\b(?:CLERK_SECRET_KEY|IMAGEKIT_PRIVATE_KEY|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|RESEND_API_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|MONGODB_URI|REDIS_URL|GUEST_SESSION_SECRET)\b/,
+  ],
 ];
 
 async function collectFiles(directory) {

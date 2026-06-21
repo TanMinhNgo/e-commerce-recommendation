@@ -96,8 +96,10 @@ export const ProductCard = ({
             <img
               alt={product.images[0]?.name || product.name}
               className="size-full object-cover transition duration-500 group-hover:scale-[1.025]"
+              decoding="async"
               height={500}
               loading="lazy"
+              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
               src={image}
               width={400}
             />

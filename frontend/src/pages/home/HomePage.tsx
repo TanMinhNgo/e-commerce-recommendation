@@ -41,8 +41,12 @@ export function HomePage() {
               <img
                 alt="Không gian mua sắm hiện đại với các bộ sưu tập thời trang"
                 className="absolute inset-0 size-full object-cover"
+                decoding="async"
                 fetchPriority="high"
+                height={1200}
+                sizes="(min-width: 768px) 58vw, 100vw"
                 src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=88"
+                width={1600}
               />
             </picture>
           </div>

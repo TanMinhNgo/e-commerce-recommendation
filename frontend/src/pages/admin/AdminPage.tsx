@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ShieldXIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DashboardShell } from "@/components/layout/DashboardShell";
-import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
 import { Button } from "@/components/ui/button";
 import { canAccessWorkspace } from "@/features/account/accessPolicy";
 import { profileQueryOptions } from "@/features/account/queries/profileQueries";
+import { AdminWorkspace } from "@/features/admin/components/AdminWorkspace";
 
 export function AdminPage() {
   const { isLoaded, isSignedIn } = useAuth();
@@ -40,7 +40,7 @@ export function AdminPage() {
           title="Bạn không có quyền truy cập"
         />
       ) : (
-        <PlaceholderPage route="admin" />
+        <AdminWorkspace />
       )}
     </DashboardShell>
   );

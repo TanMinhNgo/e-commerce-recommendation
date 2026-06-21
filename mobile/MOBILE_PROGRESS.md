@@ -1,6 +1,6 @@
 # Mobile Progress
 
-Last updated: 2026-06-15
+Last updated: 2026-06-21
 
 ## Product Scope
 
@@ -26,8 +26,14 @@ order ownership, and fulfillment transitions.
 
 ## Phase 2: Customer Mobile
 
-- [ ] Build home recommendations, catalog, search, and product detail.
-- [ ] Build cart, checkout redirect, order history, and order detail.
+- [~] Build home recommendations, catalog, search, and product detail.
+  Customer role guard, home feed with trending fallback, catalog search, and
+  product detail are implemented. Category filters and behavior events remain
+  to be added.
+- [~] Build cart, checkout redirect, order history, and order detail.
+  Cart read/update, add-to-cart from PDP, Stripe Checkout redirect, order
+  history, and order detail are implemented. Quote preview, voucher entry, and
+  realtime order updates remain to be added.
 - [ ] Build reviews and customer account.
 - [ ] Connect order-status realtime updates.
 
@@ -53,5 +59,5 @@ order ownership, and fulfillment transitions.
 
 - `npm run lint`
 - `npm run typecheck`
-- `npm test` (2 tests)
+- `npm test` (4 tests)
 - `npx expo export --platform web`

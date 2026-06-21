@@ -21,5 +21,8 @@ export default function IndexScreen() {
   if (profile.data?.role === 'shipper') {
     return <Redirect href="/(shipper)/orders" />;
   }
+  if (profile.data?.role === 'customer') {
+    return <Redirect href="/(customer)" />;
+  }
   return <Redirect href="/access-denied" />;
 }

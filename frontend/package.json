@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:responsive": "node scripts/responsive-smoke.mjs",
-    "verify:bundle": "node scripts/verify-client-bundle.mjs"
+    "test:lighthouse": "node scripts/lighthouse-smoke.mjs",
+    "test:release": "node scripts/release-smoke.mjs",
+    "verify:bundle": "node scripts/verify-client-bundle.mjs",
+    "verify:contrast": "node scripts/contrast-audit.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.7.3",

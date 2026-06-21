@@ -1,81 +1,93 @@
-# React + TypeScript + Vite
+# Shoppy Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite storefront and workspace client for Shoppy. The app covers
+customer shopping, checkout, orders, reviews, account management, shop staff
+operations, and admin decisions.
 
-## Order status realtime
+## Requirements
 
-Use `createOrderSocket` from `src/lib/orderSocket.ts` with either a Clerk
-session token or `guestSessionToken`. Obtain the guest token from
-`POST /api/v1/auth/guest-session` and also send it as `x-session-id` on REST
-requests. Listen for `order:status` to update the matching order and use
-`orders:connected` to refetch once after reconnect. Do not add interval polling.
+- Node.js 22
+- npm
+- Backend API reachable through `VITE_API_URL`
 
-Currently, two official plugins are available:
+## Environment
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Copy `.env.example` to `.env.local` and provide:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+VITE_API_URL=http://localhost:4000/api/v1
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+VITE_IMAGEKIT_PUBLIC_KEY=public_...
+VITE_IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/...
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Only publishable browser values belong in `VITE_*`. Do not place Clerk secret
+keys, Stripe secrets, ImageKit private keys, Resend keys, AWS credentials,
+MongoDB URIs, Redis URLs, or guest-session secrets in the frontend environment.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Development
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
+npm run dev
 ```
+
+Useful commands:
+
+```bash
+npm run lint
+npm run test
+npm run build
+npm run verify:bundle
+npm run test:responsive
+npm run test:lighthouse
+npm run test:release
+```
+
+`test:responsive` expects a running preview server at
+`http://127.0.0.1:4173` unless `SMOKE_BASE_URL` is set:
+
+```bash
+npm run build
+npm run preview
+npm run test:responsive
+npm run test:lighthouse
+npm run test:release
+```
+
+## Architecture
+
+- `routes/` owns React Router lazy route adapters.
+- `pages/` owns route page components.
+- `features/` owns business modules, types, queries, and feature components.
+- `components/` owns shared layout, providers, feedback, and UI primitives.
+- `lib/` owns API, query, realtime, i18n, and environment utilities.
+- `store/` owns UI-only Zustand state.
+
+Server data is fetched through TanStack Query. Mutations preserve backend
+authority for prices, stock, payment state, refunds, and role permissions.
+Stripe Checkout is the only payment entry path.
+
+## Release Checks
+
+Before deploying:
+
+```bash
+npm run lint
+npm run test
+npm run build
+npm run verify:bundle
+```
+
+Then preview the production build and run:
+
+```bash
+npm run preview
+npm run test:responsive
+```
+
+Smoke-test guest shopping, signed-in cart merge, Stripe redirect, order
+realtime, shop staff fulfillment, and admin payment/refund decisions against
+the target backend. Confirm production Clerk origins/redirects, backend CORS,
+Stripe success/cancel URLs, and `FRONTEND_ORDER_URL` all point to the deployed
+frontend URL.

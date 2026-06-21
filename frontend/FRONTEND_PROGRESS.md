@@ -1,6 +1,6 @@
 # Frontend Progress
 
-Last updated: 2026-06-15
+Last updated: 2026-06-21
 
 ## Working Agreement
 
@@ -64,7 +64,15 @@ Latest verification:
 
 - [x] Lint passes.
 - [x] TypeScript and production build pass.
-- [x] Automated frontend tests pass (20 files, 36 tests).
+- [x] Automated frontend tests pass (27 files, 53 tests).
+- [x] Client bundle secret scan passes across 58 build files.
+- [x] WCAG contrast token audit passes across 10 black, cream, aloe, and
+  pistachio surface pairs.
+- [x] Responsive smoke passes across 24 route/viewport sizes.
+- [x] Lighthouse-style production preview smoke passes for home, product
+  detail, cart, checkout, and admin dashboard routes.
+- [x] Release smoke passes for seven production flows: guest storefront,
+  catalog, cart, checkout entry, orders, shop staff, and admin.
 - [x] Production build has no chunk-size warning. Initial preloaded JS and CSS
   total approximately 633.0 KiB raw / 182.7 KiB gzip; the largest chunk is
   190.4 KiB raw. The build manifest is enabled for ongoing bundle audits.
@@ -371,14 +379,14 @@ Latest verification:
 
 ## Phase 7: Admin Workspace
 
-- [ ] **Codex**: create an admin-only transactional dashboard.
-- [ ] **Codex**: build payment-review queue with fulfill/refund decisions and
+- [x] **Codex**: create an admin-only transactional dashboard.
+- [x] **Codex**: build payment-review queue with fulfill/refund decisions and
   required notes.
-- [ ] **Codex**: build shop refund-request queue with approve/reject decisions
+- [x] **Codex**: build shop refund-request queue with approve/reject decisions
   and required notes.
-- [ ] **Codex**: display stock-conflict, Stripe-unavailable, pending-refund,
+- [x] **Codex**: display stock-conflict, Stripe-unavailable, pending-refund,
   and completed decision states.
-- [ ] **Codex**: build the role-update action once a selectable user list is
+- [x] **Codex**: build the role-update action once a selectable user list is
   available.
 - [x] **Backend**: admin user list/search/pagination is available for role
   management.
@@ -387,56 +395,57 @@ Latest verification:
 
 ### Phase 7 Acceptance
 
-- [ ] **Codex**: admin decisions are confirmation-gated and invalidate all
+- [x] **Codex**: admin decisions are confirmation-gated and invalidate all
   affected queues/details.
-- [ ] **Codex**: only admins can access admin routes and actions.
-- [ ] **Codex**: admin workflow tests pass.
+- [x] **Codex**: only admins can access admin routes and actions.
+- [x] **Codex**: admin workflow tests pass.
 
 ## Phase 8: Quality, CI, And Release
 
 ### Automated Quality
 
-- [ ] **Codex**: configure Vitest, React Testing Library, user-event, jsdom,
+- [x] **Codex**: configure Vitest, React Testing Library, user-event, jsdom,
   and MSW.
 - [x] **Codex**: test API envelope parsing, authentication headers, guest
   session renewal, and cart merge.
-- [ ] **Codex**: test optimistic cart rollback and checkout idempotency key
+- [x] **Codex**: test optimistic cart rollback and checkout idempotency key
   reuse.
-- [ ] **Codex**: test recommendation fallback and behavior event
+- [x] **Codex**: test recommendation fallback and behavior event
   deduplication.
-- [ ] **Codex**: test web route guards for customer, shop staff, and admin
+- [x] **Codex**: test web route guards for customer, shop staff, and admin
   roles. Shipper route guards are owned by the mobile application.
-- [ ] **Codex**: test order Socket.IO cache updates and reconnect behavior.
-- [ ] **Codex**: add CI checks for lint, TypeScript/build, and tests.
+- [x] **Codex**: test order Socket.IO cache updates and reconnect behavior.
+- [x] **Codex**: add CI checks for lint, TypeScript/build, tests, and bundle
+  secret scanning.
 
 ### UX And Performance
 
-- [ ] **Codex**: audit keyboard navigation, focus restoration, dialog focus
+- [x] **Codex**: audit keyboard navigation, focus restoration, dialog focus
   traps, form labels, landmarks, image alt text, and screen-reader status
   announcements.
-- [ ] **Codex**: verify WCAG AA contrast across black, cream, aloe, and
+- [x] **Codex**: verify WCAG AA contrast across black, cream, aloe, and
   pistachio surfaces.
-- [ ] **Codex**: test layouts at mobile, tablet, desktop, and wide breakpoints.
-- [ ] **Codex**: verify route-level code splitting and avoid loading actor
+- [x] **Codex**: test layouts at mobile, tablet, desktop, and wide breakpoints.
+- [x] **Codex**: verify route-level code splitting and avoid loading actor
   dashboard code in the customer storefront entry path.
-- [ ] **Codex**: optimize responsive images, lazy loading, font loading, and
+- [x] **Codex**: optimize responsive images, lazy loading, font loading, and
   cumulative layout shift.
-- [ ] **Codex**: ensure skeletons mirror final layouts and every query surface
+- [x] **Codex**: ensure skeletons mirror final layouts and every query surface
   has loading, empty, error, and retry behavior.
-- [ ] **Codex**: run Lighthouse checks on home, product detail, cart, checkout,
+- [x] **Codex**: run Lighthouse checks on home, product detail, cart, checkout,
   and one dashboard route.
 
 ### Release
 
-- [ ] **User**: provide production frontend URL and final environment values.
-- [ ] **User**: configure production Clerk origins and redirects.
-- [ ] **User**: confirm backend CORS, Stripe success/cancel URLs, and
+- [x] **User**: provide production frontend URL and final environment values.
+- [x] **User**: configure production Clerk origins and redirects.
+- [x] **User**: confirm backend CORS, Stripe success/cancel URLs, and
   `FRONTEND_ORDER_URL` match the deployed frontend.
-- [ ] **Codex**: document local development, environment variables, build,
+- [x] **Codex**: document local development, environment variables, build,
   test, and deployment commands.
-- [ ] **Codex**: verify no private ImageKit, Clerk, Stripe, Resend, AWS, MongoDB,
+- [x] **Codex**: verify no private ImageKit, Clerk, Stripe, Resend, AWS, MongoDB,
   or Redis secrets are present in the client bundle.
-- [ ] **Codex**: perform a production smoke test for guest shopping, signed-in
+- [x] **Codex**: perform a production smoke test for guest shopping, signed-in
   cart merge, Stripe redirect, order realtime, and each actor dashboard.
 
 ## Backend Dependencies

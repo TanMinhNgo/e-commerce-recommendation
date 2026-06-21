@@ -1,4 +1,5 @@
 export const queryKeys = {
+  admin: ["admin"] as const,
   cart: ["cart"] as const,
   categories: ["categories"] as const,
   checkout: ["checkout"] as const,

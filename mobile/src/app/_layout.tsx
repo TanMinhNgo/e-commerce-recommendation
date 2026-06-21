@@ -40,6 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="sign-in" options={{ title: 'Đăng nhập' }} />
           <Stack.Screen name="access-denied" options={{ title: 'Không có quyền' }} />
+          <Stack.Screen name="(customer)" options={{ headerShown: false }} />
           <Stack.Screen name="(shipper)" options={{ headerShown: false }} />
         </Stack>
       </QueryClientProvider>
