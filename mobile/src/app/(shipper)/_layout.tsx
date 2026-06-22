@@ -4,9 +4,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { useProfile } from '@/features/auth/use-profile';
 import { ShipperRealtimeProvider } from '@/features/shipper/shipper-realtime-provider';
+import { useI18n } from '@/lib/i18n';
 
 export default function ShipperLayout() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { t } = useI18n();
   const profile = useProfile(isSignedIn === true);
 
   if (!isLoaded || (isSignedIn && profile.isPending)) {
@@ -28,8 +30,8 @@ export default function ShipperLayout() {
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: '#f7f3e8' },
         }}>
-        <Stack.Screen name="orders/index" options={{ title: 'Đơn được giao' }} />
-        <Stack.Screen name="orders/[id]" options={{ title: 'Chi tiết giao hàng' }} />
+        <Stack.Screen name="orders/index" options={{ title: t('navAssignedOrders') }} />
+        <Stack.Screen name="orders/[id]" options={{ title: t('navDeliveryDetail') }} />
       </Stack>
     </>
   );

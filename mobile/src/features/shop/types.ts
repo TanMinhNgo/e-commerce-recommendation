@@ -4,6 +4,10 @@ export interface ProductCategory {
   slug: string;
 }
 
+export interface Category extends ProductCategory {
+  parentId?: string | null;
+}
+
 export interface ProductImage {
   fileId: string;
   name: string;
@@ -52,9 +56,26 @@ export interface ProductPage {
   meta: ProductListMeta | null;
 }
 
+export interface Voucher {
+  _id: string;
+  code: string;
+  name: string;
+  description: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  scope: 'order' | 'products' | 'categories';
+  minOrderAmount: number;
+  maxDiscountAmount: number | null;
+  startsAt: string;
+  expiresAt: string;
+}
+
 export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'popular';
 
 export interface ProductFilters {
   search?: string;
+  category?: string;
   sort?: ProductSort;
 }
+
+export type ClientEventType = 'view' | 'click' | 'like' | 'search' | 'addToCart';

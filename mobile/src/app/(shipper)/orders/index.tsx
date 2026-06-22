@@ -4,21 +4,27 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 
 import { getStatusLabel } from '@/features/shipper/format';
 import { useAssignedOrders } from '@/features/shipper/queries';
+import { LanguageToggle } from '@/components/language-toggle';
+import { useI18n } from '@/lib/i18n';
 
 export default function AssignedOrdersScreen() {
   const orders = useAssignedOrders();
   const { signOut } = useClerk();
+  const { t } = useI18n();
 
   return (
     <>
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable onPress={() => void signOut()} hitSlop={12}>
-              <Text selectable style={{ color: '#50734a', fontWeight: '700' }}>
-                Đăng xuất
-              </Text>
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <LanguageToggle />
+              <Pressable onPress={() => void signOut()} hitSlop={12}>
+                <Text selectable style={{ color: '#50734a', fontWeight: '700' }}>
+                  {t('signOut')}
+                </Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -30,10 +36,10 @@ export default function AssignedOrdersScreen() {
         contentContainerStyle={{ padding: 16, gap: 14 }}>
         <View style={{ gap: 6, paddingBottom: 4 }}>
           <Text selectable style={{ fontSize: 28, fontWeight: '800', color: '#181b16' }}>
-            Ca giao hôm nay
+            {t('shipperToday')}
           </Text>
           <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
-            Danh sách chỉ gồm đơn đã được cửa hàng gán cho bạn.
+            {t('shipperDescription')}
           </Text>
         </View>
 
@@ -41,11 +47,11 @@ export default function AssignedOrdersScreen() {
         {orders.isError ? (
           <View style={messageCardStyle}>
             <Text selectable accessibilityRole="alert" style={{ color: '#a4332a', fontWeight: '700' }}>
-              Không tải được đơn giao hàng.
+              {t('shipperLoadError')}
             </Text>
             <Pressable onPress={() => void orders.refetch()} style={secondaryButtonStyle}>
               <Text selectable style={{ color: '#181b16', fontWeight: '800' }}>
-                Thử lại
+                {t('retry')}
               </Text>
             </Pressable>
           </View>
@@ -53,10 +59,10 @@ export default function AssignedOrdersScreen() {
         {!orders.isPending && !orders.isError && orders.data?.length === 0 ? (
           <View style={messageCardStyle}>
             <Text selectable style={{ color: '#181b16', fontSize: 18, fontWeight: '800' }}>
-              Chưa có đơn được gán
+              {t('shipperEmptyTitle')}
             </Text>
             <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
-              Kéo xuống để làm mới khi cửa hàng giao thêm đơn.
+              {t('shipperEmptyDescription')}
             </Text>
           </View>
         ) : null}
@@ -84,7 +90,7 @@ export default function AssignedOrdersScreen() {
                     backgroundColor: order.status === 'shipping' ? '#dcebd8' : '#f2e4ba',
                   }}>
                   <Text selectable style={{ color: '#33452f', fontSize: 12, fontWeight: '800' }}>
-                    {getStatusLabel(order.status)}
+                    {getStatusLabel(order.status, t)}
                   </Text>
                 </View>
               </View>
@@ -96,7 +102,9 @@ export default function AssignedOrdersScreen() {
                   {order.shippingAddress.line1}, {order.shippingAddress.city}
                 </Text>
                 <Text selectable style={{ color: '#62685d' }}>
-                  {order.items.reduce((total, item) => total + item.quantity, 0)} sản phẩm
+                  {t('shipperItemCount', {
+                    count: order.items.reduce((total, item) => total + item.quantity, 0),
+                  })}
                 </Text>
               </View>
             </Pressable>

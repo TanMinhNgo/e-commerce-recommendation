@@ -6,4 +6,8 @@ export interface Profile {
   firstName?: string | null;
   lastName?: string | null;
   role: ActorRole;
+  preferences?: {
+    categories: string[];
+    tags: string[];
+  };
 }

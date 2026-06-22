@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Text, View } from 'react-native';
 
+import { I18nProvider, useI18n } from '@/lib/i18n';
 import { queryClient } from '@/lib/query-client';
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -30,20 +31,29 @@ export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShadowVisible: false,
-            headerBackButtonDisplayMode: 'minimal',
-            contentStyle: { backgroundColor: '#f7f3e8' },
-          }}>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="sign-in" options={{ title: 'Đăng nhập' }} />
-          <Stack.Screen name="access-denied" options={{ title: 'Không có quyền' }} />
-          <Stack.Screen name="(customer)" options={{ headerShown: false }} />
-          <Stack.Screen name="(shipper)" options={{ headerShown: false }} />
-        </Stack>
+        <I18nProvider>
+          <StatusBar style="dark" />
+          <RootStack />
+        </I18nProvider>
       </QueryClientProvider>
     </ClerkProvider>
+  );
+}
+
+function RootStack() {
+  const { t } = useI18n();
+  return (
+    <Stack
+      screenOptions={{
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: '#f7f3e8' },
+      }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="sign-in" options={{ title: t('signInSubmit') }} />
+      <Stack.Screen name="access-denied" options={{ title: t('accessTitle') }} />
+      <Stack.Screen name="(customer)" options={{ headerShown: false }} />
+      <Stack.Screen name="(shipper)" options={{ headerShown: false }} />
+    </Stack>
   );
 }

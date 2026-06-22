@@ -4,9 +4,11 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 import { orderStatusLabel } from '@/features/orders/format';
 import { useOrders } from '@/features/orders/queries';
 import { formatPrice } from '@/features/shop/format';
+import { useI18n } from '@/lib/i18n';
 
 export default function OrdersScreen() {
   const orders = useOrders();
+  const { locale, t } = useI18n();
 
   return (
     <ScrollView
@@ -15,22 +17,22 @@ export default function OrdersScreen() {
       contentContainerStyle={{ padding: 16, gap: 14 }}>
       <View style={{ gap: 6 }}>
         <Text selectable style={{ color: '#181b16', fontSize: 30, fontWeight: '900' }}>
-          Đơn hàng
+          {t('navOrders')}
         </Text>
         <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
-          Theo dõi trạng thái đơn đã tạo bằng Clerk account hiện tại.
+          {t('ordersDescription')}
         </Text>
       </View>
       {orders.isPending ? <ActivityIndicator color="#50734a" size="large" /> : null}
       {orders.isError ? (
         <Text selectable accessibilityRole="alert" style={{ color: '#a4332a', fontWeight: '900' }}>
-          Không tải được đơn hàng.
+          {t('ordersError')}
         </Text>
       ) : null}
       {!orders.isPending && orders.data?.length === 0 ? (
         <View style={cardStyle}>
           <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-            Chưa có đơn hàng.
+            {t('ordersEmpty')}
           </Text>
         </View>
       ) : null}
@@ -49,11 +51,12 @@ export default function OrdersScreen() {
                 {order.orderNumber}
               </Text>
               <Text selectable style={{ color: '#50734a', fontWeight: '900' }}>
-                {orderStatusLabel(order.status)}
+                {orderStatusLabel(order.status, t)}
               </Text>
             </View>
             <Text selectable style={{ color: '#62685d' }}>
-              {order.items.length} dòng hàng · {new Date(order.createdAt).toLocaleDateString('vi-VN')}
+              {t('ordersLines', { count: order.items.length })} ·{' '}
+              {new Date(order.createdAt).toLocaleDateString(locale === 'vi' ? 'vi-VN' : 'en-US')}
             </Text>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
               {formatPrice(order.total, order.currency.toUpperCase())}

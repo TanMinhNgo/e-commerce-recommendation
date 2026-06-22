@@ -33,3 +33,23 @@ export const backgroundJobsTotal = new Counter({
   labelNames: ["queue", "result"] as const,
   registers: [metricsRegistry],
 });
+
+export const stripeWebhooksTotal = new Counter({
+  name: "ecommerce_stripe_webhooks_total",
+  help: "Total Stripe webhooks by event type and processing result",
+  labelNames: ["event_type", "result"] as const,
+  registers: [metricsRegistry],
+});
+
+export const reservationSweepsTotal = new Counter({
+  name: "ecommerce_reservation_sweeps_total",
+  help: "Total expired-reservation sweeps by result",
+  labelNames: ["result"] as const,
+  registers: [metricsRegistry],
+});
+
+export const reservationSweepReleasedTotal = new Counter({
+  name: "ecommerce_reservation_sweep_released_total",
+  help: "Total inventory reservations released by expired-reservation sweeps",
+  registers: [metricsRegistry],
+});

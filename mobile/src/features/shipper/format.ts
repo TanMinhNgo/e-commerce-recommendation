@@ -14,22 +14,22 @@ export const formatAddress = (address: ShippingAddress): string =>
     .filter(Boolean)
     .join(', ');
 
-export const formatMoney = (amount: number, currency: string): string =>
-  new Intl.NumberFormat('vi-VN', {
+export const formatMoney = (amount: number, currency: string, locale: 'vi' | 'en' = 'vi'): string =>
+  new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {
     style: 'currency',
     currency: currency.toUpperCase(),
   }).format(amount / 100);
 
-export const getStatusLabel = (status: string): string => {
+export const getStatusLabel = (status: string, t: (key: string) => string): string => {
   switch (status) {
     case 'ready_for_pickup':
-      return 'Chờ lấy hàng';
+      return t('statusReady');
     case 'shipping':
-      return 'Đang giao';
+      return t('statusShipping');
     case 'delivery_failed':
-      return 'Giao chưa thành công';
+      return t('statusDeliveryFailed');
     case 'delivered':
-      return 'Đã giao';
+      return t('statusDelivered');
     default:
       return status;
   }

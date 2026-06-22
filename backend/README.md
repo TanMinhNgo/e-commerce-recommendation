@@ -53,6 +53,14 @@ Prometheus process, HTTP latency/request, and background-job metrics when
 `METRICS_ENABLED=true`. Restrict this endpoint at the ingress or private
 network boundary in production.
 
+Stripe webhook processing and expired-reservation sweeps expose dedicated
+Prometheus counters: `ecommerce_stripe_webhooks_total{event_type,result}`,
+`ecommerce_reservation_sweeps_total{result}`, and
+`ecommerce_reservation_sweep_released_total`. Load
+`monitoring/prometheus-alerts.yml` into Prometheus Alertmanager rules to alert
+on failed Stripe webhooks, failed reservation sweeps, or sweeps that stop
+completing.
+
 SageMaker scoring is enabled when `SAGEMAKER_ENDPOINT_NAME` is set. Requests
 use `AWS_REGION` and fall back to heuristic ranking after
 `SAGEMAKER_TIMEOUT_MS` or any endpoint error. Recommendation results expire

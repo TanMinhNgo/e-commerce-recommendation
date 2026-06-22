@@ -4,10 +4,12 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react
 import { orderStatusLabel } from '@/features/orders/format';
 import { useOrder } from '@/features/orders/queries';
 import { formatPrice } from '@/features/shop/format';
+import { useI18n } from '@/lib/i18n';
 
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const order = useOrder(id ?? '');
+  const { t } = useI18n();
 
   if (order.isPending) {
     return (
@@ -20,7 +22,7 @@ export default function OrderDetailScreen() {
     return (
       <View style={{ flex: 1, justifyContent: 'center', padding: 20 }}>
         <Text selectable accessibilityRole="alert" style={{ color: '#a4332a', fontWeight: '900' }}>
-          Không mở được đơn hàng.
+          {t('orderOpenError')}
         </Text>
       </View>
     );
@@ -37,7 +39,7 @@ export default function OrderDetailScreen() {
           {data.orderNumber}
         </Text>
         <Text selectable style={{ color: '#50734a', fontWeight: '900' }}>
-          {orderStatusLabel(data.status)}
+          {orderStatusLabel(data.status, t)}
         </Text>
         <Text selectable style={{ color: '#62685d' }}>
           {data.email}
@@ -45,7 +47,7 @@ export default function OrderDetailScreen() {
       </View>
       <View style={cardStyle}>
         <Text selectable style={{ color: '#181b16', fontSize: 18, fontWeight: '900' }}>
-          Sản phẩm
+          {t('orderProducts')}
         </Text>
         {data.items.map((item, index) => (
           <View key={`${item.productId}:${String(index)}`} style={{ gap: 3 }}>
@@ -60,7 +62,7 @@ export default function OrderDetailScreen() {
       </View>
       <View style={cardStyle}>
         <Text selectable style={{ color: '#181b16', fontSize: 18, fontWeight: '900' }}>
-          Giao đến
+          {t('orderShipTo')}
         </Text>
         <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
           {data.shippingAddress.fullName}
@@ -70,16 +72,16 @@ export default function OrderDetailScreen() {
       </View>
       <View style={cardStyle}>
         <Text selectable style={{ color: '#62685d' }}>
-          Tạm tính {formatPrice(data.subtotal, data.currency.toUpperCase())}
+          {t('quoteSubtotal')} {formatPrice(data.subtotal, data.currency.toUpperCase())}
         </Text>
         <Text selectable style={{ color: '#62685d' }}>
-          Giảm giá {formatPrice(data.discount, data.currency.toUpperCase())}
+          {t('quoteVoucher')} {formatPrice(data.discount, data.currency.toUpperCase())}
         </Text>
         <Text selectable style={{ color: '#62685d' }}>
-          Vận chuyển {formatPrice(data.shipping, data.currency.toUpperCase())}
+          {t('quoteShipping')} {formatPrice(data.shipping, data.currency.toUpperCase())}
         </Text>
         <Text selectable style={{ color: '#181b16', fontSize: 24, fontWeight: '900' }}>
-          Tổng {formatPrice(data.total, data.currency.toUpperCase())}
+          {t('quoteTotal')} {formatPrice(data.total, data.currency.toUpperCase())}
         </Text>
       </View>
     </ScrollView>

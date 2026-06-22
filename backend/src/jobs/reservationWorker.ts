@@ -7,7 +7,11 @@ import {
   type OrderStatusPublisher,
 } from "../services/realtime/OrderStatusPublisher.js";
 import { createBullMqConnectionOptions } from "./bullmq.js";
-import { backgroundJobsTotal } from "../lib/metrics.js";
+import {
+  backgroundJobsTotal,
+  reservationSweepReleasedTotal,
+  reservationSweepsTotal,
+} from "../lib/metrics.js";
 
 export interface ReservationWorker {
   stop(): Promise<void>;
@@ -22,7 +26,19 @@ const SCHEDULER_ID = "reservation-sweep";
 /** Releases expired reservations for one BullMQ job. */
 export const runReservationSweep = async (
   service: ReservationSweepService,
-): Promise<number> => service.releaseExpired();
+): Promise<number> => {
+  try {
+    const released = await service.releaseExpired();
+    reservationSweepsTotal.inc({ result: "completed" });
+    if (released > 0) {
+      reservationSweepReleasedTotal.inc(released);
+    }
+    return released;
+  } catch (error) {
+    reservationSweepsTotal.inc({ result: "failed" });
+    throw error;
+  }
+};
 
 /** Starts the Redis-backed reservation scheduler and worker. */
 export const startReservationWorker = async (

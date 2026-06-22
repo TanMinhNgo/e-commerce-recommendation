@@ -1,6 +1,6 @@
 # Backend Progress
 
-Last updated: 2026-06-15
+Last updated: 2026-06-22
 
 ## Current Status
 
@@ -21,11 +21,12 @@ real-time scoring with heuristic fallback, personalized search reranking,
 persisted feature/result collections, cart-aware upsells, and scheduled ECS
 retraining through BullMQ.
 Platform delivery now includes BullMQ order-event and email workers, a
-Socket.IO Redis adapter, request correlation IDs, Prometheus metrics, and
-OpenAPI validation in backend CI.
+Socket.IO Redis adapter, request correlation IDs, Prometheus metrics,
+Stripe webhook and reservation-sweep alert counters/rules, and OpenAPI
+validation in backend CI.
 
 Latest verification: TypeScript typecheck passed, production build passed, and
-77 automated tests passed. The OpenAPI 3.1 document also passed parser
+82 automated tests passed. The OpenAPI 3.1 document also passed parser
 validation.
 
 ## Production Blockers
@@ -55,9 +56,9 @@ validation.
 
 - [x] Integration tests against MongoDB replica set transactions.
 - [x] Integration tests against Redis for atomic cart operations.
-- [ ] Stripe test-mode integration tests for create, retry, completed, expired,
+- [x] Stripe test-mode integration tests for create, retry, completed, expired,
   delayed, duplicate, and out-of-order webhook delivery.
-- [ ] Add monitoring and alerts for failed webhooks and reservation sweeps.
+- [x] Add monitoring and alerts for failed webhooks and reservation sweeps.
 
 ## Remaining Functional Backlog
 

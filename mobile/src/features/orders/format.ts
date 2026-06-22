@@ -1,19 +1,22 @@
 import type { OrderStatus } from './types';
 
-export const orderStatusLabel = (status: OrderStatus): string => {
-  const labels: Record<OrderStatus, string> = {
-    pending: 'Chờ thanh toán',
-    paid: 'Đã thanh toán',
-    payment_review: 'Đang kiểm tra thanh toán',
-    refund_pending: 'Đang hoàn tiền',
-    processing: 'Đang chuẩn bị',
-    ready_for_pickup: 'Sẵn sàng giao',
-    shipping: 'Đang giao',
-    delivered: 'Đã giao',
-    delivery_failed: 'Giao chưa thành công',
-    refund_requested: 'Đã yêu cầu hoàn tiền',
-    refunded: 'Đã hoàn tiền',
-    cancelled: 'Đã hủy',
+export const orderStatusLabel = (
+  status: OrderStatus,
+  t: (key: string) => string,
+): string => {
+  const labelKeys: Record<OrderStatus, string> = {
+    pending: 'statusPending',
+    paid: 'statusPaid',
+    payment_review: 'statusPaymentReview',
+    refund_pending: 'statusRefundPending',
+    processing: 'statusProcessing',
+    ready_for_pickup: 'statusReady',
+    shipping: 'statusShipping',
+    delivered: 'statusDelivered',
+    delivery_failed: 'statusDeliveryFailed',
+    refund_requested: 'statusRefundRequested',
+    refunded: 'statusRefunded',
+    cancelled: 'statusCancelled',
   };
-  return labels[status];
+  return t(labelKeys[status]);
 };

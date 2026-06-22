@@ -11,9 +11,13 @@ import {
   View,
 } from 'react-native';
 
+import { LanguageToggle } from '@/components/language-toggle';
+import { useI18n } from '@/lib/i18n';
+
 export default function SignInScreen() {
   const { isSignedIn } = useAuth();
   const { signIn, fetchStatus } = useSignIn();
+  const { t } = useI18n();
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -38,20 +42,20 @@ export default function SignInScreen() {
         return;
       }
       if (signIn.status !== 'complete') {
-        setError('Tài khoản cần hoàn tất thêm bước xác minh trên Clerk.');
+        setError(t('signInNeedsVerification'));
         return;
       }
       await signIn.finalize({
         navigate: ({ session, decorateUrl }) => {
           if (session?.currentTask) {
-            setError('Tài khoản còn tác vụ bảo mật cần hoàn tất trên Clerk.');
+            setError(t('signInSecurityTask'));
             return;
           }
           router.replace(decorateUrl('/') as '/');
         },
       });
     } catch {
-      setError('Không thể đăng nhập. Vui lòng thử lại.');
+      setError(t('signInError'));
     } finally {
       setSubmitting(false);
     }
@@ -59,7 +63,7 @@ export default function SignInScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Shoppy Delivery' }} />
+      <Stack.Screen options={{ title: 'Shoppy Delivery', headerRight: () => <LanguageToggle /> }} />
       <KeyboardAvoidingView
         behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}>
@@ -69,10 +73,10 @@ export default function SignInScreen() {
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 24 }}>
           <View style={{ gap: 8 }}>
             <Text selectable style={{ fontSize: 34, fontWeight: '800', color: '#181b16' }}>
-              Ca giao hàng
+              {t('signInTitle')}
             </Text>
             <Text selectable style={{ color: '#62685d', fontSize: 16, lineHeight: 24 }}>
-              Đăng nhập bằng tài khoản shipper đã được cửa hàng cấp.
+              {t('signInDescription')}
             </Text>
           </View>
 
@@ -87,7 +91,7 @@ export default function SignInScreen() {
             }}>
             <View style={{ gap: 8 }}>
               <Text selectable style={{ color: '#30342d', fontWeight: '700' }}>
-                Email hoặc tên đăng nhập
+                {t('signInIdentifier')}
               </Text>
               <TextInput
                 autoCapitalize="none"
@@ -99,7 +103,7 @@ export default function SignInScreen() {
             </View>
             <View style={{ gap: 8 }}>
               <Text selectable style={{ color: '#30342d', fontWeight: '700' }}>
-                Mật khẩu
+                {t('signInPassword')}
               </Text>
               <TextInput
                 autoCapitalize="none"
@@ -136,7 +140,7 @@ export default function SignInScreen() {
                 <ActivityIndicator color="#ffffff" />
               ) : (
                 <Text selectable style={{ color: '#ffffff', fontSize: 16, fontWeight: '800' }}>
-                  Đăng nhập
+                  {t('signInSubmit')}
                 </Text>
               )}
             </Pressable>

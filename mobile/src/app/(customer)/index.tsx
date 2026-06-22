@@ -3,9 +3,11 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 
 import { ProductCard } from '@/features/shop/ProductCard';
 import { useRecommendationFeed } from '@/features/shop/queries';
+import { useI18n } from '@/lib/i18n';
 
 export default function CustomerHomeScreen() {
   const feed = useRecommendationFeed();
+  const { t } = useI18n();
 
   return (
     <ScrollView
@@ -26,10 +28,10 @@ export default function CustomerHomeScreen() {
           SHOPPY MOBILE
         </Text>
         <Text selectable style={{ color: '#ffffff', fontSize: 36, lineHeight: 40, fontWeight: '900' }}>
-          Gợi ý mua sắm theo nhịp của bạn.
+          {t('homeTitle')}
         </Text>
         <Text selectable style={{ color: '#d7dece', lineHeight: 22 }}>
-          Khám phá sản phẩm nổi bật, tìm kiếm nhanh và mở chi tiết sản phẩm ngay trên điện thoại.
+          {t('homeDescription')}
         </Text>
         <Link href="/(customer)/products" asChild>
           <Pressable
@@ -41,7 +43,7 @@ export default function CustomerHomeScreen() {
               backgroundColor: pressed ? '#e8eadf' : '#ffffff',
             })}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Xem sản phẩm
+              {t('homeBrowse')}
             </Text>
           </Pressable>
         </Link>
@@ -50,10 +52,10 @@ export default function CustomerHomeScreen() {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text selectable style={{ color: '#181b16', fontSize: 24, fontWeight: '900' }}>
-            Dành cho bạn
+            {t('homeForYou')}
           </Text>
           <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
-            Tự động dùng sản phẩm đang thịnh hành khi feed cá nhân chưa sẵn sàng.
+            {t('homeFallback')}
           </Text>
         </View>
       </View>
@@ -62,11 +64,11 @@ export default function CustomerHomeScreen() {
       {feed.isError ? (
         <View style={messageCardStyle}>
           <Text selectable accessibilityRole="alert" style={{ color: '#a4332a', fontWeight: '800' }}>
-            Không tải được gợi ý.
+            {t('homeError')}
           </Text>
           <Pressable onPress={() => void feed.refetch()} style={secondaryButtonStyle}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Thử lại
+              {t('retry')}
             </Text>
           </Pressable>
         </View>
@@ -79,14 +81,14 @@ export default function CustomerHomeScreen() {
         <Link href="/(customer)/products" asChild>
           <Pressable style={secondaryButtonStyle}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Catalog
+              {t('catalogTitle')}
             </Text>
           </Pressable>
         </Link>
         <Link href="/(customer)/account" asChild>
           <Pressable style={secondaryButtonStyle}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Tài khoản
+              {t('navAccount')}
             </Text>
           </Pressable>
         </Link>
@@ -95,14 +97,14 @@ export default function CustomerHomeScreen() {
         <Link href="/(customer)/cart" asChild>
           <Pressable style={secondaryButtonStyle}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Giỏ hàng
+              {t('navCart')}
             </Text>
           </Pressable>
         </Link>
         <Link href="/(customer)/orders" asChild>
           <Pressable style={secondaryButtonStyle}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-              Đơn hàng
+              {t('navOrders')}
             </Text>
           </Pressable>
         </Link>

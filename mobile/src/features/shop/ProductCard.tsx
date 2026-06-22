@@ -4,8 +4,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { formatPrice, getProductImage, getProductPrice } from '@/features/shop/format';
 import type { Product } from '@/features/shop/types';
+import { useI18n } from '@/lib/i18n';
 
 export function ProductCard({ product }: { product: Product }) {
+  const { t } = useI18n();
   const image = getProductImage(product);
   const price = getProductPrice(product);
   const originalPrice = product.originalPrice ?? product.price;
@@ -67,7 +69,7 @@ export function ProductCard({ product }: { product: Product }) {
             {product.name}
           </Text>
           <Text selectable style={{ color: outOfStock ? '#a4332a' : '#62685d', fontSize: 12 }}>
-            {outOfStock ? 'Hết hàng' : product.categories[0]?.name ?? 'Shoppy'}
+            {outOfStock ? t('productOutOfStock') : product.categories[0]?.name ?? 'Shoppy'}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'baseline' }}>
             <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>

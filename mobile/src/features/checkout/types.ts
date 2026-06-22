@@ -1,3 +1,5 @@
+import type { CartItem } from '@/features/cart/types';
+
 export interface ShippingAddress {
   fullName: string;
   line1: string;
@@ -11,4 +13,17 @@ export interface ShippingAddress {
 export interface CheckoutResult {
   orderId: string;
   checkoutUrl: string | null;
+}
+
+export interface CheckoutQuote {
+  items: CartItem[];
+  originalSubtotal: number;
+  productDiscount: number;
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  currency: 'usd';
+  couponCode: string | null;
+  voucherCode: string | null;
 }

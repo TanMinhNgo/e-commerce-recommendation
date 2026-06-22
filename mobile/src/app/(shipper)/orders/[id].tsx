@@ -18,10 +18,12 @@ import { formatAddress, formatMoney, getStatusLabel } from '@/features/shipper/f
 import { useAssignedOrders, useDeliveryMutation } from '@/features/shipper/queries';
 import type { DeliveryActionStatus } from '@/features/shipper/types';
 import { ApiError } from '@/lib/api-client';
+import { useI18n } from '@/lib/i18n';
 
 export default function DeliveryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { locale, t } = useI18n();
   const orders = useAssignedOrders();
   const mutation = useDeliveryMutation();
   const [failureOpen, setFailureOpen] = useState(false);
@@ -42,8 +44,8 @@ export default function DeliveryDetailScreen() {
         },
         onError: (error) => {
           Alert.alert(
-            'Không thể cập nhật',
-            error instanceof ApiError ? error.message : 'Vui lòng thử lại.',
+            t('deliveryUpdateErrorTitle'),
+            error instanceof ApiError ? error.message : t('deliveryUpdateErrorFallback'),
           );
         },
       },
@@ -52,8 +54,8 @@ export default function DeliveryDetailScreen() {
 
   const confirm = (status: DeliveryActionStatus, title: string, message: string) => {
     Alert.alert(title, message, [
-      { text: 'Hủy', style: 'cancel' },
-      { text: 'Xác nhận', onPress: () => runAction(status) },
+      { text: t('deliveryCancel'), style: 'cancel' },
+      { text: t('deliveryConfirm'), onPress: () => runAction(status) },
     ]);
   };
 
@@ -70,10 +72,10 @@ export default function DeliveryDetailScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 16 }}>
         <Text selectable style={{ fontSize: 24, fontWeight: '800', color: '#181b16' }}>
-          Đơn không còn trong ca giao
+          {t('deliveryMissingTitle')}
         </Text>
         <Text selectable style={{ color: '#62685d', lineHeight: 22 }}>
-          Đơn có thể đã hoàn tất, bị thu hồi hoặc được gán cho shipper khác.
+          {t('deliveryMissingDescription')}
         </Text>
       </ScrollView>
     );
@@ -91,17 +93,17 @@ export default function DeliveryDetailScreen() {
               {order.orderNumber}
             </Text>
             <Text selectable style={{ color: '#50734a', fontWeight: '800' }}>
-              {getStatusLabel(order.status)}
+              {getStatusLabel(order.status, t)}
             </Text>
           </View>
           <Text selectable style={{ color: '#62685d' }}>
-            {formatMoney(order.total, order.currency)}
+            {formatMoney(order.total, order.currency, locale)}
           </Text>
         </View>
 
         <View style={cardStyle}>
           <Text selectable style={sectionTitleStyle}>
-            Người nhận
+            {t('deliveryRecipient')}
           </Text>
           <Text selectable style={{ color: '#181b16', fontSize: 17, fontWeight: '800' }}>
             {order.shippingAddress.fullName}
@@ -114,14 +116,14 @@ export default function DeliveryDetailScreen() {
               onPress={() => void Clipboard.setStringAsync(address)}
               style={[secondaryActionStyle, { flex: 1 }]}>
               <Text selectable style={secondaryActionTextStyle}>
-                Sao chép địa chỉ
+                {t('deliveryCopyAddress')}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => void Linking.openURL(`mailto:${order.email}`)}
               style={[secondaryActionStyle, { flex: 1 }]}>
               <Text selectable style={secondaryActionTextStyle}>
-                Gửi email
+                {t('deliveryEmail')}
               </Text>
             </Pressable>
           </View>
@@ -129,7 +131,7 @@ export default function DeliveryDetailScreen() {
 
         <View style={cardStyle}>
           <Text selectable style={sectionTitleStyle}>
-            Sản phẩm
+            {t('deliveryProducts')}
           </Text>
           {order.items.map((item, index) => (
             <View
@@ -155,7 +157,7 @@ export default function DeliveryDetailScreen() {
         {order.fulfillment?.deliveryFailureReason ? (
           <View style={[cardStyle, { backgroundColor: '#fff1ed' }]}>
             <Text selectable style={sectionTitleStyle}>
-              Lần giao trước
+              {t('deliveryPreviousFailure')}
             </Text>
             <Text selectable style={{ color: '#8a342c', lineHeight: 22 }}>
               {order.fulfillment.deliveryFailureReason}
@@ -168,11 +170,11 @@ export default function DeliveryDetailScreen() {
             <Pressable
               disabled={mutation.isPending}
               onPress={() =>
-                confirm('shipping', 'Xác nhận đã lấy hàng?', 'Đơn sẽ chuyển sang trạng thái đang giao.')
+                confirm('shipping', t('deliveryPickupConfirmTitle'), t('deliveryPickupConfirmBody'))
               }
               style={primaryActionStyle}>
               <Text selectable style={primaryActionTextStyle}>
-                Đã lấy hàng
+                {t('deliveryPickedUp')}
               </Text>
             </Pressable>
           ) : null}
@@ -181,11 +183,11 @@ export default function DeliveryDetailScreen() {
               <Pressable
                 disabled={mutation.isPending}
                 onPress={() =>
-                  confirm('delivered', 'Xác nhận giao thành công?', 'Hành động này hoàn tất đơn hàng.')
+                  confirm('delivered', t('deliverySuccessConfirmTitle'), t('deliverySuccessConfirmBody'))
                 }
                 style={primaryActionStyle}>
                 <Text selectable style={primaryActionTextStyle}>
-                  Giao thành công
+                  {t('deliverySuccess')}
                 </Text>
               </Pressable>
               <Pressable
@@ -193,7 +195,7 @@ export default function DeliveryDetailScreen() {
                 onPress={() => setFailureOpen(true)}
                 style={dangerActionStyle}>
                 <Text selectable style={{ color: '#9c3028', fontWeight: '800' }}>
-                  Giao không thành công
+                  {t('deliveryFailed')}
                 </Text>
               </Pressable>
             </>
@@ -224,12 +226,12 @@ export default function DeliveryDetailScreen() {
               backgroundColor: '#fffdf7',
             }}>
             <Text selectable style={{ fontSize: 22, fontWeight: '800', color: '#181b16' }}>
-              Lý do giao thất bại
+              {t('deliveryFailureReason')}
             </Text>
             <TextInput
               autoFocus
               multiline
-              placeholder="Ví dụ: không liên lạc được với người nhận"
+              placeholder={t('deliveryFailurePlaceholder')}
               value={failureNote}
               onChangeText={setFailureNote}
               style={{
@@ -248,7 +250,7 @@ export default function DeliveryDetailScreen() {
                 onPress={() => setFailureOpen(false)}
                 style={[secondaryActionStyle, { flex: 1 }]}>
                 <Text selectable style={secondaryActionTextStyle}>
-                  Hủy
+                  {t('deliveryCancel')}
                 </Text>
               </Pressable>
               <Pressable
@@ -256,7 +258,7 @@ export default function DeliveryDetailScreen() {
                 onPress={() => runAction('delivery_failed', failureNote.trim())}
                 style={[primaryActionStyle, { flex: 1, opacity: failureNote.trim().length < 3 ? 0.5 : 1 }]}>
                 <Text selectable style={primaryActionTextStyle}>
-                  Xác nhận
+                  {t('deliveryConfirm')}
                 </Text>
               </Pressable>
             </View>

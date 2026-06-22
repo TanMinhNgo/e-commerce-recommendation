@@ -1,6 +1,6 @@
 # Mobile Progress
 
-Last updated: 2026-06-21
+Last updated: 2026-06-22
 
 ## Product Scope
 
@@ -19,23 +19,28 @@ order ownership, and fulfillment transitions.
 - [x] Configure Clerk authentication and backend bearer-token requests.
 - [x] Add TanStack Query, API envelope/error handling, and secure local storage.
 - [x] Replace the Expo starter screens with role-aware Expo Router groups.
-- [~] Add Vietnamese/English localization and the Shoppy native design system.
-  The shipper workspace is localized in Vietnamese; shared bilingual
-  localization remains part of the customer-mobile phase.
+- [x] Add Vietnamese/English localization and the Shoppy native design system.
+  Customer and shipper workspaces use shared Shoppy styling, a persisted VI/EN
+  runtime language switch, localized route titles, localized status labels,
+  and localized customer/shipper workflow copy.
 - [x] Add customer and shipper route guards.
 
 ## Phase 2: Customer Mobile
 
-- [~] Build home recommendations, catalog, search, and product detail.
-  Customer role guard, home feed with trending fallback, catalog search, and
-  product detail are implemented. Category filters and behavior events remain
-  to be added.
-- [~] Build cart, checkout redirect, order history, and order detail.
-  Cart read/update, add-to-cart from PDP, Stripe Checkout redirect, order
-  history, and order detail are implemented. Quote preview, voucher entry, and
-  realtime order updates remain to be added.
-- [ ] Build reviews and customer account.
-- [ ] Connect order-status realtime updates.
+- [x] Build home recommendations, catalog, search, and product detail.
+  Customer role guard, home feed with trending fallback, catalog search,
+  category filters, public vouchers, product detail, and customer behavior
+  events are implemented.
+- [x] Build cart, checkout redirect, order history, and order detail.
+  Cart read/update, add-to-cart from PDP, server-authoritative checkout quote,
+  voucher entry, Stripe Checkout redirect, order history, and order detail are
+  implemented.
+- [x] Build reviews and customer account.
+  Product review list/create/update and account profile, addresses, wishlist,
+  and category preferences are implemented.
+- [x] Connect order-status realtime updates.
+  Customer order list and detail queries refresh from authenticated Socket.IO
+  order-status events.
 
 ## Phase 3: Shipper Mobile
 

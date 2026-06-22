@@ -1,19 +1,23 @@
 import { useClerk } from '@clerk/expo';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { LanguageToggle } from '@/components/language-toggle';
+import { useI18n } from '@/lib/i18n';
+
 export default function AccessDeniedScreen() {
   const { signOut } = useClerk();
+  const { t } = useI18n();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 20 }}>
+      <LanguageToggle />
       <View style={{ gap: 8 }}>
         <Text selectable style={{ fontSize: 30, fontWeight: '800', color: '#181b16' }}>
-          Khu vực dành cho shipper
+          {t('accessTitle')}
         </Text>
         <Text selectable style={{ color: '#62685d', fontSize: 16, lineHeight: 24 }}>
-          Tài khoản hiện tại không có quyền truy cập ca giao hàng. Khách hàng tiếp tục sử dụng
-          website Shoppy.
+          {t('accessDescription')}
         </Text>
       </View>
       <Pressable
@@ -26,7 +30,7 @@ export default function AccessDeniedScreen() {
           backgroundColor: '#181b16',
         }}>
         <Text selectable style={{ color: '#ffffff', fontWeight: '800' }}>
-          Đăng xuất
+          {t('signOut')}
         </Text>
       </Pressable>
     </ScrollView>

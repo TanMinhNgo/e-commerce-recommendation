@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import type Stripe from "stripe";
 import { env } from "../../config/env.js";
 import { getStripe } from "../../lib/stripe.js";
+import { stripeWebhooksTotal } from "../../lib/metrics.js";
 import { Order } from "../../models/shop/Order.js";
 import { Payment } from "../../models/shop/Payment.js";
 import { AppError } from "../../utils/AppError.js";
@@ -39,19 +40,30 @@ export class PaymentService {
     try {
       event = getStripe().webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET);
     } catch {
+      stripeWebhooksTotal.inc({ event_type: "signature_invalid", result: "failed" });
       throw new AppError(400, "STRIPE_SIGNATURE_INVALID", "Invalid Stripe webhook signature");
     }
 
-    if (event.type === "checkout.session.completed") {
-      await this.markPaid(event);
-    } else if (event.type === "checkout.session.expired") {
-      await this.expireCheckout(event);
-    } else if (
-      event.type === "refund.created" ||
-      event.type === "refund.updated" ||
-      event.type === "refund.failed"
-    ) {
-      await this.handleRefund(event);
+    try {
+      if (event.type === "checkout.session.completed") {
+        await this.markPaid(event);
+        stripeWebhooksTotal.inc({ event_type: event.type, result: "processed" });
+      } else if (event.type === "checkout.session.expired") {
+        await this.expireCheckout(event);
+        stripeWebhooksTotal.inc({ event_type: event.type, result: "processed" });
+      } else if (
+        event.type === "refund.created" ||
+        event.type === "refund.updated" ||
+        event.type === "refund.failed"
+      ) {
+        await this.handleRefund(event);
+        stripeWebhooksTotal.inc({ event_type: event.type, result: "processed" });
+      } else {
+        stripeWebhooksTotal.inc({ event_type: event.type, result: "ignored" });
+      }
+    } catch (error) {
+      stripeWebhooksTotal.inc({ event_type: event.type, result: "failed" });
+      throw error;
     }
   }
 

@@ -3,10 +3,12 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } 
 
 import { useCart, useUpdateCartItem } from '@/features/cart/queries';
 import { formatPrice } from '@/features/shop/format';
+import { useI18n } from '@/lib/i18n';
 
 export default function CartScreen() {
   const cart = useCart();
   const update = useUpdateCartItem();
+  const { t } = useI18n();
 
   return (
     <ScrollView
@@ -15,25 +17,25 @@ export default function CartScreen() {
       contentContainerStyle={{ padding: 16, gap: 16 }}>
       <View style={{ gap: 6 }}>
         <Text selectable style={{ color: '#181b16', fontSize: 30, fontWeight: '900' }}>
-          Giỏ hàng
+          {t('cartTitle')}
         </Text>
         <Text selectable style={{ color: '#62685d', lineHeight: 21 }}>
-          Giá và tồn kho được backend xác nhận khi thêm hoặc cập nhật số lượng.
+          {t('cartDescription')}
         </Text>
       </View>
       {cart.isPending ? <ActivityIndicator color="#50734a" size="large" /> : null}
       {cart.isError ? (
-        <Message text="Không tải được giỏ hàng." onRetry={() => void cart.refetch()} />
+        <Message text={t('cartError')} onRetry={() => void cart.refetch()} />
       ) : null}
       {!cart.isPending && cart.data?.items.length === 0 ? (
         <View style={cardStyle}>
           <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-            Giỏ hàng đang trống.
+            {t('cartEmpty')}
           </Text>
           <Link href="/(customer)/products" asChild>
             <Pressable style={outlineButtonStyle}>
               <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-                Xem sản phẩm
+                {t('cartBrowse')}
               </Text>
             </Pressable>
           </Link>
@@ -57,7 +59,7 @@ export default function CartScreen() {
             </View>
             <View style={{ alignItems: 'flex-end', gap: 8 }}>
               <Text selectable style={{ color: '#62685d' }}>
-                SL {item.quantity}
+                {t('quantityShort')} {item.quantity}
               </Text>
               <Pressable
                 disabled={update.isPending}
@@ -69,7 +71,7 @@ export default function CartScreen() {
                   })
                 }>
                 <Text selectable style={{ color: '#a4332a', fontWeight: '900' }}>
-                  Xóa
+                  {t('cartRemove')}
                 </Text>
               </Pressable>
             </View>
@@ -79,7 +81,7 @@ export default function CartScreen() {
       {cart.data && cart.data.items.length > 0 ? (
         <View style={cardStyle}>
           <Text selectable style={{ color: '#62685d' }}>
-            {cart.data.itemCount} sản phẩm
+            {t('cartItems', { count: cart.data.itemCount })}
           </Text>
           <Text selectable style={{ color: '#181b16', fontSize: 24, fontWeight: '900' }}>
             {formatPrice(cart.data.subtotal)}
@@ -87,7 +89,7 @@ export default function CartScreen() {
           <Link href="/(customer)/checkout" asChild>
             <Pressable style={primaryButtonStyle}>
               <Text selectable style={{ color: '#ffffff', fontWeight: '900' }}>
-                Thanh toán qua Stripe
+                {t('cartCheckout')}
               </Text>
             </Pressable>
           </Link>
@@ -98,6 +100,7 @@ export default function CartScreen() {
 }
 
 function Message({ onRetry, text }: { onRetry: () => void; text: string }) {
+  const { t } = useI18n();
   return (
     <View style={cardStyle}>
       <Text selectable accessibilityRole="alert" style={{ color: '#a4332a', fontWeight: '900' }}>
@@ -105,7 +108,7 @@ function Message({ onRetry, text }: { onRetry: () => void; text: string }) {
       </Text>
       <Pressable onPress={onRetry} style={outlineButtonStyle}>
         <Text selectable style={{ color: '#181b16', fontWeight: '900' }}>
-          Thử lại
+          {t('retry')}
         </Text>
       </Pressable>
     </View>
